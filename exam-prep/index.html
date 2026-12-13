@@ -1,0 +1,1945 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>기말고사 문제집</title>
+<style>
+  :root {
+    --bg: #f6f7f9;
+    --surface: #ffffff;
+    --surface-2: #eef1f5;
+    --border: #dfe3ea;
+    --text: #151922;
+    --muted: #5f6878;
+    --accent: #2563eb;
+    --accent-bg: rgba(37, 99, 235, 0.1);
+    --done: #059669;
+    --done-bg: rgba(5, 150, 105, 0.12);
+    --wrong: #dc2626;
+    --wrong-bg: rgba(220, 38, 38, 0.11);
+    --star: #d97706;
+    --star-bg: rgba(217, 119, 6, 0.12);
+    --shadow: 0 1px 3px rgba(15, 23, 42, 0.06);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0f1115;
+      --surface: #171a21;
+      --surface-2: #21252f;
+      --border: #2a303d;
+      --text: #eef1f6;
+      --muted: #98a2b3;
+      --accent: #60a5fa;
+      --accent-bg: rgba(96, 165, 250, 0.14);
+      --done: #34d399;
+      --done-bg: rgba(52, 211, 153, 0.15);
+      --wrong: #f87171;
+      --wrong-bg: rgba(248, 113, 113, 0.15);
+      --star: #fbbf24;
+      --star-bg: rgba(251, 191, 36, 0.15);
+      --shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+    }
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif;
+    line-height: 1.45;
+    overflow-x: hidden;
+  }
+  .wrap {
+    max-width: 1600px;
+    margin: 0 auto;
+    padding: calc(env(safe-area-inset-top) + 10px) 12px calc(env(safe-area-inset-bottom) + 84px);
+    min-width: 0;
+  }
+  .parts-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    width: 100%;
+  }
+  .part-item {
+    border-bottom: 1px dashed #e2e8f0;
+    padding-bottom: 6px;
+  }
+  .part-item:last-child { border-bottom: none; padding-bottom: 0; }
+  .card-side {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+  header.top {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+  header.top h1 {
+    margin: 0;
+    font-size: 20px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+  }
+  .overall-stat {
+    font-family: "JetBrains Mono", ui-monospace, monospace;
+    font-size: 12px;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+  .progress-track {
+    width: 100%;
+    height: 6px;
+    background: var(--surface-2);
+    border-radius: 999px;
+    overflow: hidden;
+    margin-bottom: 12px;
+  }
+  .progress-fill {
+    height: 100%;
+    background: var(--done);
+    width: 0%;
+    transition: width 0.25s ease;
+  }
+  .strip {
+    display: flex;
+    gap: 7px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding-bottom: 4px;
+    margin-bottom: 8px;
+    min-width: 0;
+  }
+  .strip::-webkit-scrollbar { display: none; }
+  .pill {
+    flex: 0 0 auto;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    border-radius: 10px;
+    padding: 7px 11px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-family: inherit;
+  }
+  .pill .cnt {
+    font-family: "JetBrains Mono", ui-monospace, monospace;
+    font-size: 11px;
+    color: var(--muted);
+  }
+  .pill.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+  .pill.active .cnt { color: rgba(255, 255, 255, 0.85); }
+  .pill.sub {
+    padding: 5px 10px;
+    font-size: 12.5px;
+    border-radius: 8px;
+  }
+  .pill.sub.active {
+    background: var(--accent-bg);
+    color: var(--accent);
+    border-color: var(--accent);
+  }
+  .pill.sub.active .cnt { color: var(--accent); }
+  .filter-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+  }
+  .filter-group {
+    display: flex;
+    gap: 5px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    min-width: 0;
+  }
+  .filter-group::-webkit-scrollbar { display: none; }
+  .chip {
+    flex: 0 0 auto;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--muted);
+    border-radius: 999px;
+    padding: 4px 10px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .chip.active {
+    background: var(--text);
+    color: var(--bg);
+    border-color: var(--text);
+  }
+  .mode-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+    background: var(--surface-2);
+    border-radius: 9px;
+    padding: 7px 10px;
+    margin-bottom: 12px;
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .mode-actions {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+  }
+  .mini-btn {
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    border-radius: 7px;
+    padding: 4px 9px;
+    font-size: 11.5px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .mini-btn.active {
+    background: var(--accent-bg);
+    color: var(--accent);
+    border-color: var(--accent);
+  }
+  .pager-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 7px 10px;
+    margin-bottom: 10px;
+  }
+  .pager-bar.bottom {
+    margin-top: 10px;
+    margin-bottom: 0;
+  }
+  .pager-btn {
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text);
+    border-radius: 8px;
+    padding: 7px 14px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .pager-btn:disabled {
+    opacity: 0.35;
+    cursor: default;
+  }
+  .pager-pos {
+    font-family: "JetBrains Mono", ui-monospace, monospace;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text);
+  }
+  .grid.single-mode {
+    grid-template-columns: 1fr !important;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+  .pager-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 7px 10px;
+    margin-bottom: 10px;
+  }
+  .pager-bar.bottom {
+    margin-top: 10px;
+    margin-bottom: 0;
+  }
+  .pager-btn {
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text);
+    border-radius: 8px;
+    padding: 7px 14px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .pager-btn:disabled {
+    opacity: 0.35;
+    cursor: default;
+  }
+  .pager-pos {
+    font-family: "JetBrains Mono", ui-monospace, monospace;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text);
+  }
+  .grid.single-mode {
+    grid-template-columns: 1fr !important;
+  }
+  @media (min-width: 820px) {
+    .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .grid.single-mode .card.has-side {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 220px;
+      align-items: start;
+    }
+    .grid.single-mode .card.has-side .card-head {
+      grid-column: 1 / -1;
+    }
+    .grid.single-mode .card.has-side .img-box {
+      border-right: 1px solid var(--line);
+    }
+    .grid.single-mode .card.has-side .card-side {
+      position: sticky;
+      top: 10px;
+      max-height: calc(100vh - 24px);
+      overflow-y: auto;
+    }
+  }
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    box-shadow: var(--shadow);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+  .card.is-done { border-color: var(--done); }
+  .card.is-star { border-color: var(--star); }
+  .card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 9px 11px;
+    border-bottom: 1px solid var(--border);
+  }
+  .card-meta {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+  .card-title {
+    font-size: 13.5px;
+    font-weight: 700;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .card-sub {
+    font-size: 11.5px;
+    color: var(--muted);
+    font-family: "JetBrains Mono", ui-monospace, monospace;
+  }
+  .actions {
+    display: flex;
+    gap: 5px;
+    flex-shrink: 0;
+  }
+  .btn-act {
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--muted);
+    border-radius: 7px;
+    padding: 5px 8px;
+    font-size: 11.5px;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .btn-act.active-done {
+    background: var(--done-bg);
+    color: var(--done);
+    border-color: var(--done);
+  }
+  .btn-act.active-star {
+    background: var(--star-bg);
+    color: var(--star);
+    border-color: var(--star);
+  }
+  .btn-act.active-open {
+    background: var(--accent-bg);
+    color: var(--accent);
+    border-color: var(--accent);
+  }
+  .img-box {
+    background: #fff;
+    cursor: zoom-in;
+    position: relative;
+  }
+  .tile-crop {
+    position: relative;
+    width: 100%;
+    height: 0;
+    overflow: hidden;
+    background: #fff;
+  }
+  .tile-crop img {
+    position: absolute;
+    display: block;
+    max-width: none;
+    max-height: none;
+    pointer-events: none;
+  }
+  .zoom-hint {
+    position: absolute;
+    right: 8px;
+    bottom: 8px;
+    background: rgba(15, 23, 42, 0.72);
+    color: #fff;
+    font-size: 11px;
+    padding: 3px 7px;
+    border-radius: 6px;
+    pointer-events: none;
+  }
+
+  /* Interactive OMR / Choice solver */
+  .solve-box {
+    padding: 10px 11px;
+    border-top: 1px solid var(--border);
+    background: var(--surface);
+  }
+  .solve-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 8px;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--muted);
+  }
+  .omr-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .omr-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 4px 6px;
+    border-radius: 8px;
+    background: var(--surface-2);
+  }
+  .omr-q {
+    font-family: "JetBrains Mono", ui-monospace, monospace;
+    font-size: 12px;
+    font-weight: 700;
+    min-width: 36px;
+    color: var(--text);
+  }
+  .omr-btns {
+    display: flex;
+    gap: 5px;
+    flex-wrap: wrap;
+    flex: 1;
+    justify-content: flex-end;
+  }
+  .omr-btn {
+    min-width: 30px;
+    height: 29px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    border-radius: 7px;
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: "JetBrains Mono", ui-monospace, monospace;
+    padding: 0 5px;
+  }
+  .omr-btn.picked {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+  .omr-btn.correct {
+    background: var(--done);
+    border-color: var(--done);
+    color: #fff;
+  }
+  .omr-btn.wrong {
+    background: var(--wrong);
+    border-color: var(--wrong);
+    color: #fff;
+  }
+  .omr-btn.reveal {
+    border: 2px solid var(--done);
+    color: var(--done);
+    background: var(--done-bg);
+  }
+  .omr-mark {
+    font-size: 11px;
+    font-weight: 700;
+    min-width: 32px;
+    text-align: right;
+    font-family: "JetBrains Mono", ui-monospace, monospace;
+  }
+  .omr-mark.ok { color: var(--done); }
+  .omr-mark.no { color: var(--wrong); }
+
+  /* Scratchpad (주관식 풀이 공간) */
+  .pad-box {
+    padding: 10px 11px;
+    border-top: 1px solid var(--border);
+    background: var(--surface);
+  }
+  .pad-tools {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    margin-bottom: 7px;
+    flex-wrap: wrap;
+  }
+  .pad-label {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--muted);
+  }
+  .pad-btns {
+    display: flex;
+    gap: 4px;
+    align-items: center;
+  }
+  .color-dot {
+    width: 22px;
+    height: 22px;
+    border-radius: 999px;
+    border: 2px solid transparent;
+    cursor: pointer;
+  }
+  .color-dot.active {
+    border-color: var(--accent);
+    transform: scale(1.1);
+  }
+  .pad-canvas-wrap {
+    position: relative;
+    width: 100%;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    overflow: hidden;
+    background-color: #fcfcfd;
+    background-image:
+      linear-gradient(to right, rgba(148,163,184,0.16) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(148,163,184,0.16) 1px, transparent 1px);
+    background-size: 20px 20px;
+    margin-bottom: 8px;
+  }
+  canvas.sketch {
+    display: block;
+    width: 100%;
+    height: 210px;
+    touch-action: none;
+    cursor: crosshair;
+  }
+  canvas.sketch.tall {
+    height: 340px;
+  }
+  .ans-drawer {
+    margin-top: 8px;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    overflow: hidden;
+    background: #fff;
+  }
+
+  .card-foot {
+    padding: 8px 11px;
+    border-top: 1px solid var(--border);
+  }
+  .note-input {
+    width: 100%;
+    border: 1px solid transparent;
+    background: var(--surface-2);
+    color: var(--text);
+    border-radius: 7px;
+    padding: 7px 9px;
+    font-size: 12.5px;
+    font-family: inherit;
+    resize: vertical;
+  }
+  .note-input:focus {
+    outline: none;
+    border-color: var(--accent);
+    background: var(--surface);
+  }
+  .empty {
+    text-align: center;
+    padding: 40px 16px;
+    color: var(--muted);
+    font-size: 14px;
+    background: var(--surface);
+    border: 1px dashed var(--border);
+    border-radius: 12px;
+  }
+  .add-more {
+    margin-top: 20px;
+    text-align: center;
+  }
+  .add-more a {
+    display: inline-block;
+    text-decoration: none;
+    color: var(--accent);
+    background: var(--accent-bg);
+    border: 1px solid var(--accent);
+    padding: 9px 14px;
+    border-radius: 10px;
+    font-size: 13px;
+    font-weight: 600;
+  }
+
+  /* Lightbox */
+  .lightbox {
+    position: fixed;
+    inset: 0;
+    background: rgba(8, 10, 14, 0.94);
+    z-index: 1000;
+    display: none;
+    flex-direction: column;
+  }
+  .lightbox.open { display: flex; }
+  .lb-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: calc(env(safe-area-inset-top) + 10px) 14px 10px;
+    color: #fff;
+    gap: 8px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+  }
+  .lb-title {
+    font-size: 13px;
+    font-weight: 700;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .lb-btns { display: flex; gap: 6px; flex-shrink: 0; }
+  .lb-btn {
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    background: rgba(255, 255, 255, 0.1);
+    color: #fff;
+    border-radius: 7px;
+    padding: 5px 10px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: inherit;
+  }
+  .lb-body {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  .lb-scroll {
+    flex: 1;
+    min-width: 0;
+    min-height: 0;
+    overflow: auto;
+    padding: 6px;
+    -webkit-overflow-scrolling: touch;
+  }
+  .lb-stage {
+    margin: 0 auto;
+    width: 100%;
+    max-width: none;
+    background: #fff;
+    transition: width 0.15s ease;
+  }
+  .lb-panel {
+    background: var(--bg);
+    color: var(--ink);
+    border-top: 1px solid var(--line);
+    overflow-y: auto;
+    max-height: 44vh;
+    flex-shrink: 0;
+    -webkit-overflow-scrolling: touch;
+  }
+  .lb-panel.hidden { display: none; }
+  .lb-panel-foot {
+    padding: 10px 14px;
+    border-top: 1px solid var(--line);
+    background: var(--card);
+  }
+  .lb-panel-toggle-row {
+    padding: 8px 14px;
+    border-top: 1px solid var(--line);
+    background: var(--card);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+  @media (min-width: 760px) {
+    .lb-body { flex-direction: row; }
+    .lb-panel {
+      width: 235px;
+      max-height: none;
+      height: 100%;
+      border-top: none;
+      border-left: 1px solid var(--line);
+    }
+  }
+  .lb-nav {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 14px calc(env(safe-area-inset-bottom) + 10px);
+    border-top: 1px solid rgba(255, 255, 255, 0.12);
+    gap: 8px;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <h1>기말고사 문제집</h1>
+    <div class="overall-stat" id="overallStat">0 / 0 완료</div>
+  </header>
+  <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+
+  <div class="strip" id="subjectStrip"></div>
+  <div class="strip" id="unitStrip"></div>
+
+  <div class="filter-row">
+    <div class="filter-group" id="kindGroup"></div>
+    <div class="filter-group" id="statusGroup"></div>
+  </div>
+
+  <div class="mode-bar">
+    <span id="scopeNote"></span>
+    <div class="mode-actions" id="modeActions"></div>
+  </div>
+
+  <div class="grid" id="cardGrid"></div>
+
+  <div class="add-more">
+    <a href="prompt:기말고사 문제집 미니앱에 다른 과목 문제도 추가해 주세요.">+ 다른 과목 문제 추가하기</a>
+  </div>
+</div>
+
+<div class="lightbox" id="lightbox">
+  <div class="lb-bar">
+    <div class="lb-title" id="lbTitle"></div>
+    <div class="lb-btns">
+      <button class="lb-btn" id="lbZoomOut">-</button>
+      <button class="lb-btn" id="lbZoomReset">100%</button>
+      <button class="lb-btn" id="lbZoomIn">+</button>
+      <button class="lb-btn" id="lbPanelToggle">답안·풀이</button>
+      <button class="lb-btn" id="lbClose">닫기</button>
+    </div>
+  </div>
+  <div class="lb-body">
+    <div class="lb-scroll" id="lbScroll">
+      <div class="lb-stage" id="lbStage"></div>
+    </div>
+    <div class="lb-panel" id="lbPanel"></div>
+  </div>
+  <div class="lb-nav">
+    <button class="lb-btn" id="lbPrev">← 이전</button>
+    <div class="lb-btns">
+      <button class="lb-btn" id="lbDone">✓ 완료</button>
+      <button class="lb-btn" id="lbStar">★ 다시볼것</button>
+    </div>
+    <button class="lb-btn" id="lbNext">다음 →</button>
+  </div>
+</div>
+
+<script>
+const DATA = [{"id": "floyd", "name": "⚡ 회로이론 (Floyd)", "note": "시험 범위 기준 18장(수동 필터)·20장(시간 응답) 제외 · 14, 15, 16, 17, 19, 21장 문제만 모음", "hasKinds": true, "units": [{"id": "f14", "name": "14장 변압기", "items": [{"id": "f14_p32", "label": "주요 공식 · 자기 진단", "sub": "p.32", "kind": "quiz", "atlas": "assets/atlases/a0.webp", "rect": [50, 23, 893, 1182]}, {"id": "f14_p33", "label": "자기 진단 · 퀴즈", "sub": "p.33", "kind": "quiz", "atlas": "assets/atlases/a0.webp", "rect": [1013, 46, 831, 1155]}, {"id": "f14_p34", "label": "퀴즈 · 문제 (14-1~)", "sub": "p.34", "kind": "problem", "atlas": "assets/atlases/a0.webp", "rect": [40, 1382, 882, 1208]}, {"id": "f14_p35", "label": "연습문제", "sub": "p.35", "kind": "problem", "atlas": "assets/atlases/a0.webp", "rect": [980, 1377, 869, 1147]}, {"id": "f14_p36", "label": "연습문제", "sub": "p.36", "kind": "problem", "atlas": "assets/atlases/a0.webp", "rect": [47, 2737, 856, 1142]}, {"id": "f14_p37", "label": "연습문제", "sub": "p.37", "kind": "problem", "atlas": "assets/atlases/a0.webp", "rect": [956, 2690, 890, 1273]}, {"id": "f14_p38", "label": "연습문제 · 해답", "sub": "p.38", "kind": "problem", "atlas": "assets/atlases/a0.webp", "rect": [42, 4070, 878, 1196]}, {"id": "f14_p39", "label": "문제 해답", "sub": "p.39", "kind": "answer", "atlas": "assets/atlases/a0.webp", "rect": [977, 4074, 861, 1193]}, {"id": "f14_p40", "label": "문제 해답", "sub": "p.40", "kind": "answer", "atlas": "assets/atlases/a1.webp", "rect": [57, 19, 886, 529]}]}, {"id": "f15", "name": "15장 RC 회로", "items": [{"id": "f15_p107", "label": "주요 공식", "sub": "p.107", "kind": "quiz", "atlas": "assets/atlases/a2.webp", "rect": [6, 22, 890, 1196]}, {"id": "f15_p108", "label": "자기 진단", "sub": "p.108", "kind": "quiz", "atlas": "assets/atlases/a2.webp", "rect": [1010, 30, 454, 1196]}, {"id": "f15_p109", "label": "자기 진단 · 퀴즈", "sub": "p.109", "kind": "quiz", "atlas": "assets/atlases/a2.webp", "rect": [67, 1411, 831, 1130]}, {"id": "f15_p110", "label": "퀴즈", "sub": "p.110", "kind": "quiz", "atlas": "assets/atlases/a2.webp", "rect": [1011, 1375, 882, 1199]}, {"id": "f15_p111", "label": "퀴즈 · 연습문제", "sub": "p.111", "kind": "problem", "atlas": "assets/atlases/a2.webp", "rect": [63, 2744, 836, 1160]}, {"id": "f15_p112", "label": "연습문제", "sub": "p.112", "kind": "problem", "atlas": "assets/atlases/a2.webp", "rect": [1003, 2758, 833, 1139]}, {"id": "f15_p113", "label": "연습문제", "sub": "p.113", "kind": "problem", "atlas": "assets/atlases/a2.webp", "rect": [54, 4090, 842, 1155]}, {"id": "f15_p114", "label": "연습문제", "sub": "p.114", "kind": "problem", "atlas": "assets/atlases/a2.webp", "rect": [999, 4045, 894, 1149]}, {"id": "f15_p115", "label": "연습문제", "sub": "p.115", "kind": "problem", "atlas": "assets/atlases/a3.webp", "rect": [52, 56, 845, 1099]}, {"id": "f15_p116", "label": "연습문제", "sub": "p.116", "kind": "problem", "atlas": "assets/atlases/a3.webp", "rect": [998, 27, 895, 1178]}, {"id": "f15_p117", "label": "연습문제", "sub": "p.117", "kind": "problem", "atlas": "assets/atlases/a3.webp", "rect": [50, 1405, 847, 1146]}, {"id": "f15_p118", "label": "연습문제", "sub": "p.118", "kind": "problem", "atlas": "assets/atlases/a3.webp", "rect": [1002, 1367, 891, 1191]}, {"id": "f15_p119", "label": "연습문제 · 해답", "sub": "p.119", "kind": "problem", "atlas": "assets/atlases/a3.webp", "rect": [52, 2743, 839, 1197]}, {"id": "f15_p120", "label": "문제 해답", "sub": "p.120", "kind": "answer", "atlas": "assets/atlases/a3.webp", "rect": [1003, 2712, 890, 1198]}, {"id": "f15_p121", "label": "문제 해답", "sub": "p.121", "kind": "answer", "atlas": "assets/atlases/a3.webp", "rect": [53, 4086, 841, 1178]}, {"id": "f15_p122", "label": "문제 해답", "sub": "p.122", "kind": "answer", "atlas": "assets/atlases/a3.webp", "rect": [1006, 4051, 887, 1071]}]}, {"id": "f16", "name": "16장 RL 회로", "items": [{"id": "f16_p166", "label": "주요 공식 · 자기 진단", "sub": "p.166", "kind": "quiz", "atlas": "assets/atlases/a4.webp", "rect": [53, 22, 744, 1187]}, {"id": "f16_p167", "label": "자기 진단 · 퀴즈", "sub": "p.167", "kind": "quiz", "atlas": "assets/atlases/a4.webp", "rect": [1013, 74, 831, 1154]}, {"id": "f16_p168", "label": "퀴즈 · 연습문제", "sub": "p.168", "kind": "problem", "atlas": "assets/atlases/a4.webp", "rect": [59, 1396, 741, 1192]}, {"id": "f16_p169", "label": "연습문제", "sub": "p.169", "kind": "problem", "atlas": "assets/atlases/a4.webp", "rect": [975, 1384, 866, 1178]}, {"id": "f16_p170", "label": "연습문제", "sub": "p.170", "kind": "problem", "atlas": "assets/atlases/a4.webp", "rect": [46, 2742, 870, 1130]}, {"id": "f16_p171", "label": "연습문제", "sub": "p.171", "kind": "problem", "atlas": "assets/atlases/a4.webp", "rect": [982, 2737, 863, 1077]}, {"id": "f16_p172", "label": "연습문제", "sub": "p.172", "kind": "problem", "atlas": "assets/atlases/a4.webp", "rect": [40, 4073, 879, 1175]}, {"id": "f16_p173", "label": "연습문제", "sub": "p.173", "kind": "problem", "atlas": "assets/atlases/a4.webp", "rect": [977, 4064, 866, 1211]}, {"id": "f16_p174", "label": "연습문제 · 해답", "sub": "p.174", "kind": "problem", "atlas": "assets/atlases/a5.webp", "rect": [49, 30, 894, 1179]}, {"id": "f16_p175", "label": "문제 해답", "sub": "p.175", "kind": "answer", "atlas": "assets/atlases/a5.webp", "rect": [1169, 54, 684, 1131]}, {"id": "f16_p176", "label": "문제 해답", "sub": "p.176", "kind": "answer", "atlas": "assets/atlases/a5.webp", "rect": [6, 1350, 937, 984]}]}, {"id": "f17", "name": "17장 RLC와 공진", "items": [{"id": "f17_p223", "label": "주요 공식 · 자기 진단", "sub": "p.223", "kind": "quiz", "atlas": "assets/atlases/a6.webp", "rect": [58, 61, 834, 1267]}, {"id": "f17_p224", "label": "자기 진단 · 퀴즈", "sub": "p.224", "kind": "quiz", "atlas": "assets/atlases/a6.webp", "rect": [1004, 56, 507, 1127]}, {"id": "f17_p225", "label": "퀴즈", "sub": "p.225", "kind": "quiz", "atlas": "assets/atlases/a6.webp", "rect": [31, 1380, 867, 1206]}, {"id": "f17_p226", "label": "퀴즈 · 연습문제", "sub": "p.226", "kind": "problem", "atlas": "assets/atlases/a6.webp", "rect": [1002, 1413, 834, 1153]}, {"id": "f17_p227", "label": "연습문제", "sub": "p.227", "kind": "problem", "atlas": "assets/atlases/a6.webp", "rect": [25, 2725, 869, 1151]}, {"id": "f17_p228", "label": "연습문제", "sub": "p.228", "kind": "problem", "atlas": "assets/atlases/a6.webp", "rect": [998, 2745, 842, 1154]}, {"id": "f17_p229", "label": "연습문제", "sub": "p.229", "kind": "problem", "atlas": "assets/atlases/a6.webp", "rect": [24, 4066, 872, 1167]}, {"id": "f17_p230", "label": "연습문제", "sub": "p.230", "kind": "problem", "atlas": "assets/atlases/a6.webp", "rect": [956, 4051, 937, 1292]}, {"id": "f17_p231", "label": "연습문제 · 해답", "sub": "p.231", "kind": "problem", "atlas": "assets/atlases/a7.webp", "rect": [67, 52, 830, 1174]}, {"id": "f17_p232", "label": "문제 해답", "sub": "p.232", "kind": "answer", "atlas": "assets/atlases/a7.webp", "rect": [1010, 35, 883, 1154]}, {"id": "f17_p233", "label": "문제 해답", "sub": "p.233", "kind": "answer", "atlas": "assets/atlases/a7.webp", "rect": [38, 1403, 868, 1141]}]}, {"id": "f19", "name": "19장 교류 회로 해석", "items": [{"id": "f19_p289", "label": "자기 진단", "sub": "p.289", "kind": "quiz", "atlas": "assets/atlases/a8.webp", "rect": [64, 47, 833, 1195]}, {"id": "f19_p290", "label": "자기 진단 · 퀴즈", "sub": "p.290", "kind": "quiz", "atlas": "assets/atlases/a8.webp", "rect": [994, 37, 899, 1037]}, {"id": "f19_p291", "label": "퀴즈", "sub": "p.291", "kind": "quiz", "atlas": "assets/atlases/a8.webp", "rect": [57, 1394, 839, 1068]}, {"id": "f19_p292", "label": "연습문제", "sub": "p.292", "kind": "problem", "atlas": "assets/atlases/a8.webp", "rect": [998, 1369, 895, 1178]}, {"id": "f19_p293", "label": "연습문제", "sub": "p.293", "kind": "problem", "atlas": "assets/atlases/a8.webp", "rect": [54, 2733, 839, 1139]}, {"id": "f19_p294", "label": "연습문제", "sub": "p.294", "kind": "problem", "atlas": "assets/atlases/a8.webp", "rect": [962, 2717, 931, 1275]}, {"id": "f19_p295", "label": "연습문제 · 해답", "sub": "p.295", "kind": "problem", "atlas": "assets/atlases/a8.webp", "rect": [46, 4078, 847, 1040]}, {"id": "f19_p296", "label": "문제 해답", "sub": "p.296", "kind": "answer", "atlas": "assets/atlases/a8.webp", "rect": [1008, 4067, 885, 1159]}, {"id": "f19_p297", "label": "문제 해답", "sub": "p.297", "kind": "answer", "atlas": "assets/atlases/a9.webp", "rect": [52, 57, 853, 1003]}]}, {"id": "f21", "name": "21장 3상 시스템", "items": [{"id": "f21_p366", "label": "주요 공식 · 자기 진단", "sub": "p.366", "kind": "quiz", "atlas": "assets/atlases/a10.webp", "rect": [60, 46, 833, 1212]}, {"id": "f21_p367", "label": "자기 진단 · 퀴즈", "sub": "p.367", "kind": "quiz", "atlas": "assets/atlases/a10.webp", "rect": [1001, 35, 892, 1167]}, {"id": "f21_p368", "label": "퀴즈 · 연습문제", "sub": "p.368", "kind": "problem", "atlas": "assets/atlases/a10.webp", "rect": [53, 1392, 836, 1180]}, {"id": "f21_p369", "label": "연습문제", "sub": "p.369", "kind": "problem", "atlas": "assets/atlases/a10.webp", "rect": [998, 1377, 895, 1161]}, {"id": "f21_p370", "label": "연습문제 · 해답", "sub": "p.370", "kind": "problem", "atlas": "assets/atlases/a10.webp", "rect": [56, 2734, 831, 1167]}, {"id": "f21_p371", "label": "문제 해답", "sub": "p.371", "kind": "answer", "atlas": "assets/atlases/a10.webp", "rect": [1002, 2711, 891, 908]}]}]}, {"id": "em", "name": "🧲 전자기학", "note": "페이지별 보기 · ①~④를 누르면 바로 정답과 해설이 열려요", "hasKinds": false, "units": [{"id": "em3", "name": "3단원 도체계·정전용량", "items": [{"id": "em3_p11", "label": "01~03번", "sub": "p.11", "kind": "quiz", "parts": [{"qid": "em3_q1", "label": "01번", "kind": "problem", "atlas": "assets/atlases/a11.webp", "rect": [40, 109, 870, 210], "ans": null, "expRect": [40, 319, 870, 232]}, {"qid": "em3_q2", "label": "02번", "kind": "problem", "atlas": "assets/atlases/a11.webp", "rect": [40, 599, 870, 187], "ans": null, "expRect": [40, 786, 870, 131]}, {"qid": "em3_q3", "label": "03번", "kind": "problem", "atlas": "assets/atlases/a11.webp", "rect": [40, 960, 870, 141], "ans": null, "expRect": [40, 1101, 870, 134]}]}, {"id": "em3_p12", "label": "04~06번", "sub": "p.12", "kind": "quiz", "parts": [{"qid": "em3_q4", "label": "04번", "kind": "problem", "atlas": "assets/atlases/a11.webp", "rect": [990, 115, 870, 155], "ans": null, "expRect": [990, 270, 870, 137]}, {"qid": "em3_q5", "label": "05번", "kind": "problem", "atlas": "assets/atlases/a11.webp", "rect": [990, 436, 870, 197], "ans": null, "expRect": [990, 633, 870, 133]}, {"qid": "em3_q6", "label": "06번", "kind": "problem", "atlas": "assets/atlases/a11.webp", "rect": [990, 797, 870, 221], "ans": null, "expRect": [990, 1018, 870, 188]}]}, {"id": "em3_p13", "label": "07~09번", "sub": "p.13", "kind": "quiz", "parts": [{"qid": "em3_q7", "label": "07번", "kind": "problem", "atlas": "assets/atlases/a11.webp", "rect": [40, 1486, 870, 104], "ans": null, "expRect": [40, 1590, 870, 185]}, {"qid": "em3_q8", "label": "08번", "kind": "problem", "atlas": "assets/atlases/a11.webp", "rect": [40, 1811, 870, 196], "ans": null, "expRect": [40, 2007, 870, 193]}, {"qid": "em3_q9", "label": "09번", "kind": "problem", "atlas": "assets/atlases/a11.webp", "rect": [40, 2215, 870, 360], "ans": null}]}, {"id": "em3_p14", "label": "10~11번", "sub": "p.14", "kind": "quiz", "parts": [{"qid": "em3_q10", "label": "10번", "kind": "problem", "atlas": "assets/atlases/a11.webp", "rect": [990, 1495, 870, 507], "ans": null, "expRect": [990, 2002, 870, 139]}, {"qid": "em3_q11", "label": "11번", "kind": "problem", "atlas": "assets/atlases/a11.webp", "rect": [990, 2176, 870, 135], "ans": null, "expRect": [990, 2311, 870, 194]}]}, {"id": "em3_p15", "label": "12~14번", "sub": "p.15", "kind": "quiz", "parts": [{"qid": "em3_q12", "label": "12번", "kind": "problem", "atlas": "assets/atlases/a11.webp", "rect": [40, 2825, 870, 162], "ans": null, "expRect": [40, 2987, 870, 137]}, {"qid": "em3_q13", "label": "13번", "kind": "problem", "atlas": "assets/atlases/a11.webp", "rect": [40, 3141, 870, 165], "ans": null, "expRect": [40, 3306, 870, 159]}, {"qid": "em3_q14", "label": "14번", "kind": "problem", "atlas": "assets/atlases/a11.webp", "rect": [40, 3490, 870, 220], "ans": null, "expRect": [40, 3710, 870, 167]}]}, {"id": "em3_p16", "label": "15~17번", "sub": "p.16", "kind": "quiz", "parts": [{"qid": "em3_q15", "label": "15번", "kind": "problem", "atlas": "assets/atlases/a11.webp", "rect": [990, 2821, 870, 217], "ans": null, "expRect": [990, 3038, 870, 159]}, {"qid": "em3_q16", "label": "16번", "kind": "problem", "atlas": "assets/atlases/a11.webp", "rect": [990, 3208, 870, 137], "ans": null, "expRect": [990, 3345, 870, 177]}, {"qid": "em3_q17", "label": "17번", "kind": "problem", "atlas": "assets/atlases/a11.webp", "rect": [990, 3540, 870, 137], "ans": null, "expRect": [990, 3677, 870, 187]}]}, {"id": "em3_p17", "label": "18~20번", "sub": "p.17", "kind": "quiz", "parts": [{"qid": "em3_q18", "label": "18번", "kind": "problem", "atlas": "assets/atlases/a11.webp", "rect": [40, 4165, 870, 184], "ans": null, "expRect": [40, 4349, 870, 158]}, {"qid": "em3_q19", "label": "19번", "kind": "problem", "atlas": "assets/atlases/a11.webp", "rect": [40, 4541, 870, 136], "ans": null, "expRect": [40, 4677, 870, 128]}, {"qid": "em3_q20", "label": "20번", "kind": "problem", "atlas": "assets/atlases/a11.webp", "rect": [40, 4848, 870, 136], "ans": null, "expRect": [40, 4984, 870, 149]}]}, {"id": "em3_p18", "label": "21~23번", "sub": "p.18", "kind": "quiz", "parts": [{"qid": "em3_q21", "label": "21번", "kind": "problem", "atlas": "assets/atlases/a11.webp", "rect": [990, 4163, 870, 108], "ans": null, "expRect": [990, 4271, 870, 118]}, {"qid": "em3_q22", "label": "22번", "kind": "problem", "atlas": "assets/atlases/a11.webp", "rect": [990, 4418, 870, 108], "ans": null, "expRect": [990, 4526, 870, 162]}, {"qid": "em3_q23", "label": "23번", "kind": "problem", "atlas": "assets/atlases/a11.webp", "rect": [990, 4716, 870, 142], "ans": null, "expRect": [990, 4858, 870, 141]}]}, {"id": "em3_p19", "label": "24~26번", "sub": "p.19", "kind": "quiz", "parts": [{"qid": "em3_q24", "label": "24번", "kind": "problem", "atlas": "assets/atlases/a12.webp", "rect": [40, 147, 870, 193], "ans": null, "expRect": [40, 340, 870, 144]}, {"qid": "em3_q25", "label": "25번", "kind": "problem", "atlas": "assets/atlases/a12.webp", "rect": [40, 515, 870, 143], "ans": null, "expRect": [40, 658, 870, 130]}, {"qid": "em3_q26", "label": "26번", "kind": "problem", "atlas": "assets/atlases/a12.webp", "rect": [40, 823, 870, 220], "ans": null, "expRect": [40, 1043, 870, 110]}]}, {"id": "em3_p20", "label": "27~29번", "sub": "p.20", "kind": "quiz", "parts": [{"qid": "em3_q27", "label": "27번", "kind": "problem", "atlas": "assets/atlases/a12.webp", "rect": [990, 145, 870, 134], "ans": null, "expRect": [990, 279, 870, 190]}, {"qid": "em3_q28", "label": "28번", "kind": "problem", "atlas": "assets/atlases/a12.webp", "rect": [990, 492, 870, 109], "ans": null, "expRect": [990, 601, 870, 144]}, {"qid": "em3_q29", "label": "29번", "kind": "problem", "atlas": "assets/atlases/a12.webp", "rect": [990, 770, 870, 225], "ans": null, "expRect": [990, 995, 870, 209]}]}, {"id": "em3_p21", "label": "30~32번", "sub": "p.21", "kind": "quiz", "parts": [{"qid": "em3_q30", "label": "30번", "kind": "problem", "atlas": "assets/atlases/a12.webp", "rect": [40, 1485, 870, 228], "ans": null, "expRect": [40, 1713, 870, 149]}, {"qid": "em3_q31", "label": "31번", "kind": "problem", "atlas": "assets/atlases/a12.webp", "rect": [40, 1887, 870, 170], "ans": null, "expRect": [40, 2057, 870, 124]}, {"qid": "em3_q32", "label": "32번", "kind": "problem", "atlas": "assets/atlases/a12.webp", "rect": [40, 2212, 870, 205], "ans": null, "expRect": [40, 2417, 870, 136]}]}, {"id": "em3_p22", "label": "33~35번", "sub": "p.22", "kind": "quiz", "parts": [{"qid": "em3_q33", "label": "33번", "kind": "problem", "atlas": "assets/atlases/a12.webp", "rect": [990, 1479, 870, 133], "ans": null, "expRect": [990, 1612, 870, 137]}, {"qid": "em3_q34", "label": "34번", "kind": "problem", "atlas": "assets/atlases/a12.webp", "rect": [990, 1786, 870, 139], "ans": null, "expRect": [990, 1925, 870, 133]}, {"qid": "em3_q35", "label": "35번", "kind": "problem", "atlas": "assets/atlases/a12.webp", "rect": [990, 2094, 870, 199], "ans": null, "expRect": [990, 2293, 870, 129]}]}, {"id": "em3_p23", "label": "36~37번", "sub": "p.23", "kind": "quiz", "parts": [{"qid": "em3_q36", "label": "36번", "kind": "problem", "atlas": "assets/atlases/a12.webp", "rect": [40, 2819, 870, 252], "ans": null, "expRect": [40, 3071, 870, 173]}, {"qid": "em3_q37", "label": "37번", "kind": "problem", "atlas": "assets/atlases/a12.webp", "rect": [40, 3266, 870, 279], "ans": null, "expRect": [40, 3545, 870, 115]}]}, {"id": "em3_p24", "label": "38~39번", "sub": "p.24", "kind": "quiz", "parts": [{"qid": "em3_q38", "label": "38번", "kind": "problem", "atlas": "assets/atlases/a12.webp", "rect": [990, 2826, 870, 316], "ans": null, "expRect": [990, 3142, 870, 168]}, {"qid": "em3_q39", "label": "39번", "kind": "problem", "atlas": "assets/atlases/a12.webp", "rect": [990, 3332, 870, 131], "ans": null, "expRect": [990, 3463, 870, 119]}]}, {"id": "em3_p25", "label": "40~41번", "sub": "p.25", "kind": "quiz", "parts": [{"qid": "em3_q40", "label": "40번", "kind": "problem", "atlas": "assets/atlases/a12.webp", "rect": [40, 4170, 870, 222], "ans": null, "expRect": [40, 4392, 870, 143]}, {"qid": "em3_q41", "label": "41번", "kind": "problem", "atlas": "assets/atlases/a12.webp", "rect": [40, 4563, 870, 190], "ans": null, "expRect": [40, 4753, 870, 260]}]}]}, {"id": "em4", "name": "4단원 유전체", "items": [{"id": "em4_p11", "label": "01~02번", "sub": "p.11", "kind": "quiz", "parts": [{"qid": "em4_q1", "label": "01번", "kind": "problem", "atlas": "assets/atlases/a13.webp", "rect": [40, 109, 870, 259], "ans": 1, "expRect": [40, 368, 870, 144]}, {"qid": "em4_q2", "label": "02번", "kind": "problem", "atlas": "assets/atlases/a13.webp", "rect": [40, 571, 870, 208], "ans": 2, "expRect": [40, 779, 870, 92]}]}, {"id": "em4_p12", "label": "03~04번", "sub": "p.12", "kind": "quiz", "parts": [{"qid": "em4_q3", "label": "03번", "kind": "problem", "atlas": "assets/atlases/a13.webp", "rect": [990, 146, 870, 282], "ans": 3, "expRect": [990, 428, 870, 250]}, {"qid": "em4_q4", "label": "04번", "kind": "problem", "atlas": "assets/atlases/a13.webp", "rect": [990, 739, 870, 173], "ans": 4, "expRect": [990, 912, 870, 107]}]}, {"id": "em4_p13", "label": "05~07번", "sub": "p.13", "kind": "quiz", "parts": [{"qid": "em4_q5", "label": "05번", "kind": "problem", "atlas": "assets/atlases/a13.webp", "rect": [40, 1483, 870, 170], "ans": 2, "expRect": [40, 1653, 870, 90]}, {"qid": "em4_q6", "label": "06번", "kind": "problem", "atlas": "assets/atlases/a13.webp", "rect": [40, 1802, 870, 176], "ans": 3, "expRect": [40, 1978, 870, 91]}, {"qid": "em4_q7", "label": "07번", "kind": "problem", "atlas": "assets/atlases/a13.webp", "rect": [40, 2128, 870, 219], "ans": 3, "expRect": [40, 2347, 870, 138]}]}, {"id": "em4_p14", "label": "08~09번", "sub": "p.14", "kind": "quiz", "parts": [{"qid": "em4_q8", "label": "08번", "kind": "problem", "atlas": "assets/atlases/a13.webp", "rect": [990, 1484, 870, 202], "ans": 3, "expRect": [990, 1686, 870, 86]}, {"qid": "em4_q9", "label": "09번", "kind": "problem", "atlas": "assets/atlases/a13.webp", "rect": [990, 1831, 870, 225], "ans": 4, "expRect": [990, 2056, 870, 168]}]}, {"id": "em4_p15", "label": "10~12번", "sub": "p.15", "kind": "quiz", "parts": [{"qid": "em4_q10", "label": "10번", "kind": "problem", "atlas": "assets/atlases/a13.webp", "rect": [40, 2823, 870, 223], "ans": 1, "expRect": [40, 3046, 870, 87]}, {"qid": "em4_q11", "label": "11번", "kind": "problem", "atlas": "assets/atlases/a13.webp", "rect": [40, 3186, 870, 166], "ans": 2, "expRect": [40, 3352, 870, 86]}, {"qid": "em4_q12", "label": "12번", "kind": "problem", "atlas": "assets/atlases/a13.webp", "rect": [40, 3496, 870, 226], "ans": 3, "expRect": [40, 3722, 870, 142]}]}, {"id": "em4_p16", "label": "13~14번", "sub": "p.16", "kind": "quiz", "parts": [{"qid": "em4_q13", "label": "13번", "kind": "problem", "atlas": "assets/atlases/a13.webp", "rect": [990, 2824, 870, 216], "ans": 1, "expRect": [990, 3040, 870, 158]}, {"qid": "em4_q14", "label": "14번", "kind": "problem", "atlas": "assets/atlases/a13.webp", "rect": [990, 3256, 870, 334], "ans": 4, "expRect": [990, 3590, 870, 84]}]}, {"id": "em4_p17", "label": "15~17번", "sub": "p.17", "kind": "quiz", "parts": [{"qid": "em4_q15", "label": "15번", "kind": "problem", "atlas": "assets/atlases/a13.webp", "rect": [40, 4163, 870, 134], "ans": 1, "expRect": [40, 4297, 870, 114]}, {"qid": "em4_q16", "label": "16번", "kind": "problem", "atlas": "assets/atlases/a13.webp", "rect": [40, 4469, 870, 107], "ans": 3, "expRect": [40, 4576, 870, 90]}, {"qid": "em4_q17", "label": "17번", "kind": "problem", "atlas": "assets/atlases/a13.webp", "rect": [40, 4724, 870, 195], "ans": 1, "expRect": [40, 4919, 870, 113]}]}, {"id": "em4_p18", "label": "18~20번", "sub": "p.18", "kind": "quiz", "parts": [{"qid": "em4_q18", "label": "18번", "kind": "problem", "atlas": "assets/atlases/a13.webp", "rect": [990, 4167, 870, 134], "ans": 1, "expRect": [990, 4301, 870, 119]}, {"qid": "em4_q19", "label": "19번", "kind": "problem", "atlas": "assets/atlases/a13.webp", "rect": [990, 4483, 870, 135], "ans": 4, "expRect": [990, 4618, 870, 163]}, {"qid": "em4_q20", "label": "20번", "kind": "problem", "atlas": "assets/atlases/a13.webp", "rect": [990, 4844, 870, 174], "ans": 2, "expRect": [990, 5018, 870, 104]}]}, {"id": "em4_p19", "label": "21~23번", "sub": "p.19", "kind": "quiz", "parts": [{"qid": "em4_q21", "label": "21번", "kind": "problem", "atlas": "assets/atlases/a14.webp", "rect": [40, 142, 870, 134], "ans": 1, "expRect": [40, 276, 870, 138]}, {"qid": "em4_q22", "label": "22번", "kind": "problem", "atlas": "assets/atlases/a14.webp", "rect": [40, 471, 870, 226], "ans": 1, "expRect": [40, 697, 870, 86]}, {"qid": "em4_q23", "label": "23번", "kind": "problem", "atlas": "assets/atlases/a14.webp", "rect": [40, 843, 870, 135], "ans": 4, "expRect": [40, 978, 870, 112]}]}, {"id": "em4_p20", "label": "24~26번", "sub": "p.20", "kind": "quiz", "parts": [{"qid": "em4_q24", "label": "24번", "kind": "problem", "atlas": "assets/atlases/a14.webp", "rect": [990, 143, 870, 220], "ans": 3, "expRect": [990, 363, 870, 106]}, {"qid": "em4_q25", "label": "25번", "kind": "problem", "atlas": "assets/atlases/a14.webp", "rect": [990, 529, 870, 164], "ans": 1, "expRect": [990, 693, 870, 108]}, {"qid": "em4_q26", "label": "26번", "kind": "problem", "atlas": "assets/atlases/a14.webp", "rect": [990, 863, 870, 199], "ans": 1, "expRect": [990, 1062, 870, 87]}]}, {"id": "em4_p21", "label": "27~29번", "sub": "p.21", "kind": "quiz", "parts": [{"qid": "em4_q27", "label": "27번", "kind": "problem", "atlas": "assets/atlases/a14.webp", "rect": [40, 1482, 870, 187], "ans": 1, "expRect": [40, 1669, 870, 160]}, {"qid": "em4_q28", "label": "28번", "kind": "problem", "atlas": "assets/atlases/a14.webp", "rect": [40, 1887, 870, 140], "ans": 1, "expRect": [40, 2027, 870, 92]}, {"qid": "em4_q29", "label": "29번", "kind": "problem", "atlas": "assets/atlases/a14.webp", "rect": [40, 2173, 870, 227], "ans": 2, "expRect": [40, 2400, 870, 110]}]}, {"id": "em4_p22", "label": "30~32번", "sub": "p.22", "kind": "quiz", "parts": [{"qid": "em4_q30", "label": "30번", "kind": "problem", "atlas": "assets/atlases/a14.webp", "rect": [990, 1484, 870, 134], "ans": 1, "expRect": [990, 1618, 870, 92]}, {"qid": "em4_q31", "label": "31번", "kind": "problem", "atlas": "assets/atlases/a14.webp", "rect": [990, 1763, 870, 143], "ans": 2, "expRect": [990, 1906, 870, 137]}, {"qid": "em4_q32", "label": "32번", "kind": "problem", "atlas": "assets/atlases/a14.webp", "rect": [990, 2102, 870, 166], "ans": 4, "expRect": [990, 2268, 870, 110]}]}, {"id": "em4_p23", "label": "33~34번", "sub": "p.23", "kind": "quiz", "parts": [{"qid": "em4_q33", "label": "33번", "kind": "problem", "atlas": "assets/atlases/a14.webp", "rect": [40, 2823, 870, 193], "ans": 1, "expRect": [40, 3016, 870, 90]}, {"qid": "em4_q34", "label": "34번", "kind": "problem", "atlas": "assets/atlases/a14.webp", "rect": [40, 3159, 870, 293], "ans": 2, "expRect": [40, 3452, 870, 89]}]}, {"id": "em4_p24", "label": "35~37번", "sub": "p.24", "kind": "quiz", "parts": [{"qid": "em4_q35", "label": "35번", "kind": "problem", "atlas": "assets/atlases/a14.webp", "rect": [990, 2830, 870, 235], "ans": 1, "expRect": [990, 3065, 870, 86]}, {"qid": "em4_q36", "label": "36번", "kind": "problem", "atlas": "assets/atlases/a14.webp", "rect": [990, 3209, 870, 195], "ans": 2, "expRect": [990, 3404, 870, 78]}, {"qid": "em4_q37", "label": "37번", "kind": "problem", "atlas": "assets/atlases/a14.webp", "rect": [990, 3543, 870, 242], "ans": 1, "expRect": [990, 3785, 870, 78]}]}, {"id": "em4_p25", "label": "38~40번", "sub": "p.25", "kind": "quiz", "parts": [{"qid": "em4_q38", "label": "38번", "kind": "problem", "atlas": "assets/atlases/a14.webp", "rect": [40, 4165, 870, 141], "ans": 3, "expRect": [40, 4306, 870, 145]}, {"qid": "em4_q39", "label": "39번", "kind": "problem", "atlas": "assets/atlases/a14.webp", "rect": [40, 4506, 870, 222], "ans": 2, "expRect": [40, 4728, 870, 109]}, {"qid": "em4_q40", "label": "40번", "kind": "problem", "atlas": "assets/atlases/a14.webp", "rect": [40, 4889, 870, 206], "ans": 3, "expRect": [40, 5095, 870, 117]}]}, {"id": "em4_p26", "label": "41~43번", "sub": "p.26", "kind": "quiz", "parts": [{"qid": "em4_q41", "label": "41번", "kind": "problem", "atlas": "assets/atlases/a14.webp", "rect": [990, 4170, 870, 127], "ans": 4, "expRect": [990, 4297, 870, 83]}, {"qid": "em4_q42", "label": "42번", "kind": "problem", "atlas": "assets/atlases/a14.webp", "rect": [990, 4446, 870, 223], "ans": 2, "expRect": [990, 4669, 870, 81]}, {"qid": "em4_q43", "label": "43번", "kind": "problem", "atlas": "assets/atlases/a14.webp", "rect": [990, 4816, 870, 134], "ans": 4, "expRect": [990, 4950, 870, 114]}]}, {"id": "em4_p27", "label": "44번", "sub": "p.27", "kind": "quiz", "parts": [{"qid": "em4_q44", "label": "44번", "kind": "problem", "atlas": "assets/atlases/a15.webp", "rect": [40, 144, 870, 194], "ans": 4, "expRect": [40, 338, 870, 481]}]}]}, {"id": "em5", "name": "5단원 전기영상법", "items": [{"id": "em5_p4", "label": "01~03번", "sub": "p.4", "kind": "quiz", "parts": [{"qid": "em5_q1", "label": "01번", "kind": "problem", "atlas": "assets/atlases/a16.webp", "rect": [40, 109, 870, 210], "ans": 3, "expRect": [40, 319, 870, 88]}, {"qid": "em5_q2", "label": "02번", "kind": "problem", "atlas": "assets/atlases/a16.webp", "rect": [40, 457, 870, 166], "ans": 1, "expRect": [40, 623, 870, 219]}, {"qid": "em5_q3", "label": "03번", "kind": "problem", "atlas": "assets/atlases/a16.webp", "rect": [40, 893, 870, 169], "ans": 4, "expRect": [40, 1062, 870, 168]}]}, {"id": "em5_p5", "label": "04~05번", "sub": "p.5", "kind": "quiz", "parts": [{"qid": "em5_q4", "label": "04번", "kind": "problem", "atlas": "assets/atlases/a16.webp", "rect": [990, 145, 870, 203], "ans": 3, "expRect": [990, 348, 870, 177]}, {"qid": "em5_q5", "label": "05번", "kind": "problem", "atlas": "assets/atlases/a16.webp", "rect": [990, 587, 870, 323], "ans": 1, "expRect": [990, 910, 870, 82]}]}, {"id": "em5_p6", "label": "06~07번", "sub": "p.6", "kind": "quiz", "parts": [{"qid": "em5_q6", "label": "06번", "kind": "problem", "atlas": "assets/atlases/a16.webp", "rect": [40, 1482, 870, 280], "ans": 2, "expRect": [40, 1762, 870, 285]}, {"qid": "em5_q7", "label": "07번", "kind": "problem", "atlas": "assets/atlases/a16.webp", "rect": [40, 2111, 870, 208], "ans": 1, "expRect": [40, 2319, 870, 107]}]}, {"id": "em5_p7", "label": "08~09번", "sub": "p.7", "kind": "quiz", "parts": [{"qid": "em5_q8", "label": "08번", "kind": "problem", "atlas": "assets/atlases/a16.webp", "rect": [990, 1482, 870, 329], "ans": 2, "expRect": [990, 1811, 870, 109]}, {"qid": "em5_q9", "label": "09번", "kind": "problem", "atlas": "assets/atlases/a16.webp", "rect": [990, 1980, 870, 196], "ans": 2, "expRect": [990, 2176, 870, 84]}]}, {"id": "em5_p8", "label": "10~11번", "sub": "p.8", "kind": "quiz", "parts": [{"qid": "em5_q10", "label": "10번", "kind": "problem", "atlas": "assets/atlases/a16.webp", "rect": [40, 2823, 870, 460], "ans": 4, "expRect": [40, 3283, 870, 124]}, {"qid": "em5_q11", "label": "11번", "kind": "problem", "atlas": "assets/atlases/a16.webp", "rect": [40, 3462, 870, 225], "ans": 3, "expRect": [40, 3687, 870, 179]}]}, {"id": "em5_p9", "label": "12~13번", "sub": "p.9", "kind": "quiz", "parts": [{"qid": "em5_q12", "label": "12번", "kind": "problem", "atlas": "assets/atlases/a16.webp", "rect": [990, 2823, 870, 164], "ans": 3, "expRect": [990, 2987, 870, 107]}, {"qid": "em5_q13", "label": "13번", "kind": "problem", "atlas": "assets/atlases/a16.webp", "rect": [990, 3152, 870, 220], "ans": 4, "expRect": [990, 3372, 870, 235]}]}, {"id": "em5_p10", "label": "14~15번", "sub": "p.10", "kind": "quiz", "parts": [{"qid": "em5_q14", "label": "14번", "kind": "problem", "atlas": "assets/atlases/a16.webp", "rect": [40, 4162, 870, 314], "ans": 4, "expRect": [40, 4476, 870, 89]}, {"qid": "em5_q15", "label": "15번", "kind": "problem", "atlas": "assets/atlases/a16.webp", "rect": [40, 4618, 870, 263], "ans": 4, "expRect": [40, 4881, 870, 247]}]}, {"id": "em5_p11", "label": "16번", "sub": "p.11", "kind": "quiz", "parts": [{"qid": "em5_q16", "label": "16번", "kind": "problem", "atlas": "assets/atlases/a16.webp", "rect": [990, 4167, 870, 712], "ans": 2}]}]}, {"id": "em6", "name": "6단원 전류", "items": [{"id": "em6_p9", "label": "01~03번", "sub": "p.9", "kind": "quiz", "parts": [{"qid": "em6_q1", "label": "01번", "kind": "problem", "atlas": "assets/atlases/a17.webp", "rect": [40, 109, 870, 290], "ans": 2, "expRect": [40, 399, 870, 111]}, {"qid": "em6_q2", "label": "02번", "kind": "problem", "atlas": "assets/atlases/a17.webp", "rect": [40, 575, 870, 134], "ans": 1, "expRect": [40, 709, 870, 131]}, {"qid": "em6_q3", "label": "03번", "kind": "problem", "atlas": "assets/atlases/a17.webp", "rect": [40, 908, 870, 166], "ans": 2, "expRect": [40, 1074, 870, 110]}]}, {"id": "em6_p10", "label": "04~06번", "sub": "p.10", "kind": "quiz", "parts": [{"qid": "em6_q4", "label": "04번", "kind": "problem", "atlas": "assets/atlases/a17.webp", "rect": [990, 141, 870, 140], "ans": 2, "expRect": [990, 281, 870, 180]}, {"qid": "em6_q5", "label": "05번", "kind": "problem", "atlas": "assets/atlases/a17.webp", "rect": [990, 517, 870, 136], "ans": 3, "expRect": [990, 653, 870, 117]}, {"qid": "em6_q6", "label": "06번", "kind": "problem", "atlas": "assets/atlases/a17.webp", "rect": [990, 834, 870, 236], "ans": 1, "expRect": [990, 1070, 870, 113]}]}, {"id": "em6_p11", "label": "07~09번", "sub": "p.11", "kind": "quiz", "parts": [{"qid": "em6_q7", "label": "07번", "kind": "problem", "atlas": "assets/atlases/a17.webp", "rect": [40, 1480, 870, 135], "ans": 1, "expRect": [40, 1615, 870, 139]}, {"qid": "em6_q8", "label": "08번", "kind": "problem", "atlas": "assets/atlases/a17.webp", "rect": [40, 1815, 870, 136], "ans": 2, "expRect": [40, 1951, 870, 112]}, {"qid": "em6_q9", "label": "09번", "kind": "problem", "atlas": "assets/atlases/a17.webp", "rect": [40, 2122, 870, 189], "ans": 1, "expRect": [40, 2311, 870, 133]}]}, {"id": "em6_p12", "label": "10~11번", "sub": "p.12", "kind": "quiz", "parts": [{"qid": "em6_q10", "label": "10번", "kind": "problem", "atlas": "assets/atlases/a17.webp", "rect": [990, 1481, 870, 209], "ans": 2, "expRect": [990, 1690, 870, 106]}, {"qid": "em6_q11", "label": "11번", "kind": "problem", "atlas": "assets/atlases/a17.webp", "rect": [990, 1859, 870, 210], "ans": 3, "expRect": [990, 2069, 870, 175]}]}, {"id": "em6_p13", "label": "12번", "sub": "p.13", "kind": "quiz", "parts": [{"qid": "em6_q12", "label": "12번", "kind": "problem", "atlas": "assets/atlases/a17.webp", "rect": [40, 2821, 870, 210], "ans": 3, "expRect": [40, 3031, 870, 599]}]}, {"id": "em6_p14", "label": "13~15번", "sub": "p.14", "kind": "quiz", "parts": [{"qid": "em6_q13", "label": "13번", "kind": "problem", "atlas": "assets/atlases/a17.webp", "rect": [990, 2824, 870, 157], "ans": 1, "expRect": [990, 2981, 870, 131]}, {"qid": "em6_q14", "label": "14번", "kind": "problem", "atlas": "assets/atlases/a17.webp", "rect": [990, 3168, 870, 138], "ans": 2, "expRect": [990, 3306, 870, 138]}, {"qid": "em6_q15", "label": "15번", "kind": "problem", "atlas": "assets/atlases/a17.webp", "rect": [990, 3506, 870, 111], "ans": 2, "expRect": [990, 3617, 870, 90]}]}, {"id": "em6_p15", "label": "16~18번", "sub": "p.15", "kind": "quiz", "parts": [{"qid": "em6_q16", "label": "16번", "kind": "problem", "atlas": "assets/atlases/a17.webp", "rect": [40, 4169, 870, 134], "ans": 3, "expRect": [40, 4303, 870, 212]}, {"qid": "em6_q17", "label": "17번", "kind": "problem", "atlas": "assets/atlases/a17.webp", "rect": [40, 4579, 870, 136], "ans": 3, "expRect": [40, 4715, 870, 107]}, {"qid": "em6_q18", "label": "18번", "kind": "problem", "atlas": "assets/atlases/a17.webp", "rect": [40, 4885, 870, 138], "ans": 1, "expRect": [40, 5023, 870, 107]}]}, {"id": "em6_p16", "label": "19~21번", "sub": "p.16", "kind": "quiz", "parts": [{"qid": "em6_q19", "label": "19번", "kind": "problem", "atlas": "assets/atlases/a17.webp", "rect": [990, 4167, 870, 134], "ans": 4, "expRect": [990, 4301, 870, 113]}, {"qid": "em6_q20", "label": "20번", "kind": "problem", "atlas": "assets/atlases/a17.webp", "rect": [990, 4472, 870, 137], "ans": 4, "expRect": [990, 4609, 870, 113]}, {"qid": "em6_q21", "label": "21번", "kind": "problem", "atlas": "assets/atlases/a17.webp", "rect": [990, 4781, 870, 165], "ans": 2, "expRect": [990, 4946, 870, 86]}]}, {"id": "em6_p17", "label": "22~24번", "sub": "p.17", "kind": "quiz", "parts": [{"qid": "em6_q22", "label": "22번", "kind": "problem", "atlas": "assets/atlases/a18.webp", "rect": [40, 150, 870, 133], "ans": 1, "expRect": [40, 283, 870, 131]}, {"qid": "em6_q23", "label": "23번", "kind": "problem", "atlas": "assets/atlases/a18.webp", "rect": [40, 479, 870, 222], "ans": 4, "expRect": [40, 701, 870, 109]}, {"qid": "em6_q24", "label": "24번", "kind": "problem", "atlas": "assets/atlases/a18.webp", "rect": [40, 871, 870, 167], "ans": 2, "expRect": [40, 1038, 870, 104]}]}, {"id": "em6_p18", "label": "25~26번", "sub": "p.18", "kind": "quiz", "parts": [{"qid": "em6_q25", "label": "25번", "kind": "problem", "atlas": "assets/atlases/a18.webp", "rect": [990, 146, 870, 194], "ans": 2, "expRect": [990, 340, 870, 195]}, {"qid": "em6_q26", "label": "26번", "kind": "problem", "atlas": "assets/atlases/a18.webp", "rect": [990, 591, 870, 245], "ans": 3, "expRect": [990, 836, 870, 89]}]}, {"id": "em6_p19", "label": "27~28번", "sub": "p.19", "kind": "quiz", "parts": [{"qid": "em6_q27", "label": "27번", "kind": "problem", "atlas": "assets/atlases/a18.webp", "rect": [40, 1491, 870, 134], "ans": 1, "expRect": [40, 1625, 870, 177]}, {"qid": "em6_q28", "label": "28번", "kind": "problem", "atlas": "assets/atlases/a18.webp", "rect": [40, 1868, 870, 135], "ans": 2, "expRect": [40, 2003, 870, 129]}]}]}]}, {"id": "logic", "name": "🔌 디지털 논리회로", "note": "Ch.09 순서논리회로 · Ch.10 카운터 · Ch.11 레지스터 기출문제 (페이지순 정렬)", "hasKinds": false, "units": [{"id": "lg9", "name": "Ch.09 순서논리회로", "items": [{"id": "lg_18", "label": "01~10번", "sub": "p.501", "kind": "problem", "atlas": "assets/atlases/a19.webp", "rect": [6, 6, 886, 1202]}, {"id": "lg_19", "label": "11~19번", "sub": "p.502", "kind": "problem", "atlas": "assets/atlases/a19.webp", "rect": [1005, 146, 823, 1060]}, {"id": "lg_20", "label": "20~26번", "sub": "p.503", "kind": "problem", "atlas": "assets/atlases/a19.webp", "rect": [103, 1423, 790, 1044]}, {"id": "lg_21", "label": "27~30번 · 정답표", "sub": "p.504", "kind": "problem", "atlas": "assets/atlases/a19.webp", "rect": [1010, 1432, 829, 1049]}]}, {"id": "lg10", "name": "Ch.10 카운터", "items": [{"id": "lg_22", "label": "01~15번", "sub": "p.565", "kind": "problem", "atlas": "assets/atlases/a20.webp", "rect": [102, 29, 796, 1179]}, {"id": "lg_23", "label": "16~27번", "sub": "p.566", "kind": "problem", "atlas": "assets/atlases/a20.webp", "rect": [1006, 139, 824, 1071]}, {"id": "lg_24", "label": "28~36번", "sub": "p.567", "kind": "problem", "atlas": "assets/atlases/a20.webp", "rect": [102, 1417, 793, 1068]}, {"id": "lg_25", "label": "36번 그림 · 37~47번", "sub": "p.568", "kind": "problem", "atlas": "assets/atlases/a20.webp", "rect": [1014, 1415, 822, 1066]}, {"id": "lg_26", "label": "48~54번", "sub": "p.569", "kind": "problem", "atlas": "assets/atlases/a20.webp", "rect": [6, 2597, 887, 1191]}, {"id": "lg_27", "label": "55~63번", "sub": "p.570", "kind": "problem", "atlas": "assets/atlases/a20.webp", "rect": [1009, 2544, 884, 1199]}, {"id": "lg_28", "label": "64~74번", "sub": "p.571", "kind": "problem", "atlas": "assets/atlases/a20.webp", "rect": [94, 3956, 796, 1071]}, {"id": "lg_29", "label": "75~80번 · 정답표", "sub": "p.572", "kind": "problem", "atlas": "assets/atlases/a20.webp", "rect": [1012, 3808, 881, 1203]}]}, {"id": "lg11", "name": "Ch.11 레지스터", "items": [{"id": "lg_30", "label": "01~12번", "sub": "p.603", "kind": "problem", "atlas": "assets/atlases/a21.webp", "rect": [6, 37, 890, 1184]}, {"id": "lg_31", "label": "13~21번", "sub": "p.604", "kind": "problem", "atlas": "assets/atlases/a21.webp", "rect": [1005, 65, 824, 1147]}, {"id": "lg_32", "label": "22~37번", "sub": "p.605", "kind": "problem", "atlas": "assets/atlases/a21.webp", "rect": [95, 1437, 797, 1069]}, {"id": "lg_33", "label": "38~48번 · 정답표", "sub": "p.606", "kind": "problem", "atlas": "assets/atlases/a21.webp", "rect": [1014, 1431, 807, 1057]}]}]}, {"id": "math", "name": "📐 공업수학", "note": "기말 50제(페이지별 보기 · 누르면 바로 채점·해설) + 기존 강의 예제", "hasKinds": false, "units": [{"id": "m50_1", "name": "1계 미분방정식", "items": [{"id": "m50_1_p2", "label": "01~03번", "sub": "p.2", "kind": "quiz", "parts": [{"qid": "m50_q1", "label": "01번 · 빈칸", "kind": "problem", "atlas": "assets/atlases/a28.webp", "rect": [0, 0, 951, 96], "ans": null, "expRect": [950, 0, 951, 110], "expAtlas": "assets/atlases/a28.webp"}, {"qid": "m50_q2", "label": "02번 · 빈칸", "kind": "problem", "atlas": "assets/atlases/a28.webp", "rect": [0, 110, 951, 84], "ans": null, "expRect": [950, 110, 951, 122], "expAtlas": "assets/atlases/a28.webp"}, {"qid": "m50_q3", "label": "03번 · 개념", "kind": "quiz", "atlas": "assets/atlases/a28.webp", "rect": [0, 232, 951, 246], "ans": 3, "expRect": [950, 232, 951, 114], "expAtlas": "assets/atlases/a28.webp"}]}, {"id": "m50_1_p3", "label": "04~06번", "sub": "p.3", "kind": "quiz", "parts": [{"qid": "m50_q4", "label": "04번 · 개념", "kind": "quiz", "atlas": "assets/atlases/a28.webp", "rect": [0, 478, 951, 232], "ans": 5, "expRect": [950, 478, 951, 110], "expAtlas": "assets/atlases/a28.webp"}, {"qid": "m50_q5", "label": "05번 · 계산", "kind": "quiz", "atlas": "assets/atlases/a28.webp", "rect": [0, 710, 951, 234], "ans": 1, "expRect": [950, 710, 951, 110], "expAtlas": "assets/atlases/a28.webp"}, {"qid": "m50_q6", "label": "06번 · 계산", "kind": "quiz", "atlas": "assets/atlases/a28.webp", "rect": [0, 944, 951, 232], "ans": 5, "expRect": [950, 944, 951, 110], "expAtlas": "assets/atlases/a28.webp"}]}]}, {"id": "m50_2", "name": "2계 제차 미분방정식", "items": [{"id": "m50_2_p4", "label": "07~10번", "sub": "p.4", "kind": "quiz", "parts": [{"qid": "m50_q7", "label": "07번 · 빈칸", "kind": "problem", "atlas": "assets/atlases/a28.webp", "rect": [0, 1176, 951, 99], "ans": null, "expRect": [950, 1176, 951, 111], "expAtlas": "assets/atlases/a28.webp"}, {"qid": "m50_q8", "label": "08번 · 빈칸", "kind": "problem", "atlas": "assets/atlases/a28.webp", "rect": [0, 1287, 951, 96], "ans": null, "expRect": [950, 1287, 951, 161], "expAtlas": "assets/atlases/a28.webp"}, {"qid": "m50_q9", "label": "09번 · 빈칸", "kind": "problem", "atlas": "assets/atlases/a28.webp", "rect": [0, 1448, 951, 85], "ans": null, "expRect": [950, 1448, 951, 110], "expAtlas": "assets/atlases/a28.webp"}, {"qid": "m50_q10", "label": "10번 · 개념", "kind": "quiz", "atlas": "assets/atlases/a28.webp", "rect": [0, 1558, 951, 232], "ans": 5, "expRect": [950, 1558, 951, 110], "expAtlas": "assets/atlases/a28.webp"}]}, {"id": "m50_2_p5", "label": "11~14번", "sub": "p.5", "kind": "quiz", "parts": [{"qid": "m50_q11", "label": "11번 · 개념", "kind": "quiz", "atlas": "assets/atlases/a28.webp", "rect": [0, 1790, 951, 234], "ans": 5, "expRect": [950, 1790, 951, 111], "expAtlas": "assets/atlases/a28.webp"}, {"qid": "m50_q12", "label": "12번 · 개념", "kind": "quiz", "atlas": "assets/atlases/a28.webp", "rect": [0, 2024, 951, 274], "ans": 4, "expRect": [950, 2024, 951, 125], "expAtlas": "assets/atlases/a28.webp"}, {"qid": "m50_q13", "label": "13번 · 계산", "kind": "quiz", "atlas": "assets/atlases/a28.webp", "rect": [0, 2298, 951, 246], "ans": 4, "expRect": [950, 2298, 951, 110], "expAtlas": "assets/atlases/a28.webp"}, {"qid": "m50_q14", "label": "14번 · 계산", "kind": "quiz", "atlas": "assets/atlases/a28.webp", "rect": [0, 2544, 951, 232], "ans": 3, "expRect": [950, 2544, 951, 110], "expAtlas": "assets/atlases/a28.webp"}]}]}, {"id": "m50_3", "name": "비제차 미분방정식", "items": [{"id": "m50_3_p6", "label": "15~18번", "sub": "p.6", "kind": "quiz", "parts": [{"qid": "m50_q15", "label": "15번 · 빈칸", "kind": "problem", "atlas": "assets/atlases/a28.webp", "rect": [0, 2776, 951, 84], "ans": null, "expRect": [950, 2776, 951, 111], "expAtlas": "assets/atlases/a28.webp"}, {"qid": "m50_q16", "label": "16번 · 빈칸", "kind": "problem", "atlas": "assets/atlases/a28.webp", "rect": [0, 2887, 951, 81], "ans": null, "expRect": [950, 2887, 951, 110], "expAtlas": "assets/atlases/a28.webp"}, {"qid": "m50_q17", "label": "17번 · 빈칸", "kind": "problem", "atlas": "assets/atlases/a28.webp", "rect": [0, 2997, 951, 111], "ans": null, "expRect": [950, 2997, 951, 110], "expAtlas": "assets/atlases/a28.webp"}, {"qid": "m50_q18", "label": "18번 · 개념", "kind": "quiz", "atlas": "assets/atlases/a28.webp", "rect": [0, 3108, 951, 232], "ans": 5, "expRect": [950, 3108, 951, 110], "expAtlas": "assets/atlases/a28.webp"}]}, {"id": "m50_3_p7", "label": "19~21번", "sub": "p.7", "kind": "quiz", "parts": [{"qid": "m50_q19", "label": "19번 · 개념", "kind": "quiz", "atlas": "assets/atlases/a28.webp", "rect": [0, 3340, 951, 270], "ans": 1, "expRect": [950, 3340, 951, 123], "expAtlas": "assets/atlases/a28.webp"}, {"qid": "m50_q20", "label": "20번 · 계산", "kind": "quiz", "atlas": "assets/atlases/a28.webp", "rect": [0, 3610, 951, 246], "ans": 2, "expRect": [950, 3610, 951, 110], "expAtlas": "assets/atlases/a28.webp"}, {"qid": "m50_q21", "label": "21번 · 계산", "kind": "quiz", "atlas": "assets/atlases/a28.webp", "rect": [0, 3856, 951, 232], "ans": 2, "expRect": [950, 3856, 951, 111], "expAtlas": "assets/atlases/a28.webp"}]}]}, {"id": "m50_4", "name": "오일러-코시 방정식", "items": [{"id": "m50_4_p8", "label": "22~24번", "sub": "p.8", "kind": "quiz", "parts": [{"qid": "m50_q22", "label": "22번 · 빈칸", "kind": "problem", "atlas": "assets/atlases/a28.webp", "rect": [0, 4088, 951, 84], "ans": null, "expRect": [950, 4088, 951, 110], "expAtlas": "assets/atlases/a28.webp"}, {"qid": "m50_q23", "label": "23번 · 빈칸", "kind": "problem", "atlas": "assets/atlases/a28.webp", "rect": [0, 4198, 951, 84], "ans": null, "expRect": [950, 4198, 951, 111], "expAtlas": "assets/atlases/a28.webp"}, {"qid": "m50_q24", "label": "24번 · 개념", "kind": "quiz", "atlas": "assets/atlases/a28.webp", "rect": [0, 4309, 951, 234], "ans": 4, "expRect": [950, 4309, 951, 110], "expAtlas": "assets/atlases/a28.webp"}]}, {"id": "m50_4_p9", "label": "25~26번", "sub": "p.9", "kind": "quiz", "parts": [{"qid": "m50_q25", "label": "25번 · 개념", "kind": "quiz", "atlas": "assets/atlases/a28.webp", "rect": [0, 4543, 951, 235], "ans": 3, "expRect": [950, 4543, 951, 110], "expAtlas": "assets/atlases/a28.webp"}, {"qid": "m50_q26", "label": "26번 · 계산", "kind": "quiz", "atlas": "assets/atlases/a29.webp", "rect": [0, 0, 951, 231], "ans": 1, "expRect": [950, 0, 951, 110], "expAtlas": "assets/atlases/a29.webp"}]}]}, {"id": "m50_5", "name": "로피탈의 정리", "items": [{"id": "m50_5_p10", "label": "27~29번", "sub": "p.10", "kind": "quiz", "parts": [{"qid": "m50_q27", "label": "27번 · 빈칸", "kind": "problem", "atlas": "assets/atlases/a29.webp", "rect": [0, 231, 951, 82], "ans": null, "expRect": [950, 231, 951, 110], "expAtlas": "assets/atlases/a29.webp"}, {"qid": "m50_q28", "label": "28번 · 빈칸", "kind": "problem", "atlas": "assets/atlases/a29.webp", "rect": [0, 341, 951, 106], "ans": null, "expRect": [950, 341, 951, 131], "expAtlas": "assets/atlases/a29.webp"}, {"qid": "m50_q29", "label": "29번 · 개념", "kind": "quiz", "atlas": "assets/atlases/a29.webp", "rect": [0, 472, 951, 246], "ans": 1, "expRect": [950, 472, 951, 110], "expAtlas": "assets/atlases/a29.webp"}]}, {"id": "m50_5_p11", "label": "30~31번", "sub": "p.11", "kind": "quiz", "parts": [{"qid": "m50_q30", "label": "30번 · 계산", "kind": "quiz", "atlas": "assets/atlases/a29.webp", "rect": [0, 718, 951, 243], "ans": 1, "expRect": [950, 718, 951, 111], "expAtlas": "assets/atlases/a29.webp"}, {"qid": "m50_q31", "label": "31번 · 계산", "kind": "quiz", "atlas": "assets/atlases/a29.webp", "rect": [0, 961, 951, 249], "ans": 4, "expRect": [950, 961, 951, 110], "expAtlas": "assets/atlases/a29.webp"}]}]}, {"id": "m50_6", "name": "이상적분·특이적분", "items": [{"id": "m50_6_p12", "label": "32~34번", "sub": "p.12", "kind": "problem", "parts": [{"qid": "m50_q32", "label": "32번 · 빈칸", "kind": "problem", "atlas": "assets/atlases/a29.webp", "rect": [0, 1210, 951, 82], "ans": null, "expRect": [950, 1210, 951, 111], "expAtlas": "assets/atlases/a29.webp"}, {"qid": "m50_q33", "label": "33번 · 빈칸", "kind": "problem", "atlas": "assets/atlases/a29.webp", "rect": [0, 1321, 951, 114], "ans": null, "expRect": [950, 1321, 951, 110], "expAtlas": "assets/atlases/a29.webp"}, {"qid": "m50_q34", "label": "34번 · 빈칸", "kind": "problem", "atlas": "assets/atlases/a29.webp", "rect": [0, 1435, 951, 112], "ans": null, "expRect": [950, 1435, 951, 110], "expAtlas": "assets/atlases/a29.webp"}]}, {"id": "m50_6_p13", "label": "35~37번", "sub": "p.13", "kind": "quiz", "parts": [{"qid": "m50_q35", "label": "35번 · 개념", "kind": "quiz", "atlas": "assets/atlases/a29.webp", "rect": [0, 1547, 951, 270], "ans": 1, "expRect": [950, 1547, 951, 123], "expAtlas": "assets/atlases/a29.webp"}, {"qid": "m50_q36", "label": "36번 · 개념", "kind": "quiz", "atlas": "assets/atlases/a29.webp", "rect": [0, 1817, 951, 232], "ans": 2, "expRect": [950, 1817, 951, 139], "expAtlas": "assets/atlases/a29.webp"}, {"qid": "m50_q37", "label": "37번 · 계산", "kind": "quiz", "atlas": "assets/atlases/a29.webp", "rect": [0, 2049, 951, 244], "ans": 5, "expRect": [950, 2049, 951, 110], "expAtlas": "assets/atlases/a29.webp"}]}]}, {"id": "m50_7", "name": "라플라스 변환·역변환", "items": [{"id": "m50_7_p14", "label": "38~41번", "sub": "p.14", "kind": "quiz", "parts": [{"qid": "m50_q38", "label": "38번 · 빈칸", "kind": "problem", "atlas": "assets/atlases/a29.webp", "rect": [0, 2293, 951, 112], "ans": null, "expRect": [950, 2293, 951, 111], "expAtlas": "assets/atlases/a29.webp"}, {"qid": "m50_q39", "label": "39번 · 빈칸", "kind": "problem", "atlas": "assets/atlases/a29.webp", "rect": [0, 2405, 951, 96], "ans": null, "expRect": [950, 2405, 951, 123], "expAtlas": "assets/atlases/a29.webp"}, {"qid": "m50_q40", "label": "40번 · 빈칸", "kind": "problem", "atlas": "assets/atlases/a29.webp", "rect": [0, 2528, 951, 96], "ans": null, "expRect": [950, 2528, 951, 111], "expAtlas": "assets/atlases/a29.webp"}, {"qid": "m50_q41", "label": "41번 · 개념", "kind": "quiz", "atlas": "assets/atlases/a29.webp", "rect": [0, 2639, 951, 300], "ans": 3, "expRect": [950, 2639, 951, 153], "expAtlas": "assets/atlases/a29.webp"}]}, {"id": "m50_7_p15", "label": "42~45번", "sub": "p.15", "kind": "quiz", "parts": [{"qid": "m50_q42", "label": "42번 · 개념", "kind": "quiz", "atlas": "assets/atlases/a29.webp", "rect": [0, 2939, 951, 327], "ans": 4, "expRect": [950, 2939, 951, 124], "expAtlas": "assets/atlases/a29.webp"}, {"qid": "m50_q43", "label": "43번 · 개념", "kind": "quiz", "atlas": "assets/atlases/a29.webp", "rect": [0, 3266, 951, 249], "ans": 2, "expRect": [950, 3266, 951, 111], "expAtlas": "assets/atlases/a29.webp"}, {"qid": "m50_q44", "label": "44번 · 계산", "kind": "quiz", "atlas": "assets/atlases/a29.webp", "rect": [0, 3515, 951, 307], "ans": 2, "expRect": [950, 3515, 951, 123], "expAtlas": "assets/atlases/a29.webp"}, {"qid": "m50_q45", "label": "45번 · 계산", "kind": "quiz", "atlas": "assets/atlases/a29.webp", "rect": [0, 3822, 951, 242], "ans": 4, "expRect": [950, 3822, 951, 111], "expAtlas": "assets/atlases/a29.webp"}]}]}, {"id": "m50_8", "name": "미분의 변환 및 응용", "items": [{"id": "m50_8_p16", "label": "46~48번", "sub": "p.16", "kind": "quiz", "parts": [{"qid": "m50_q46", "label": "46번 · 빈칸", "kind": "problem", "atlas": "assets/atlases/a29.webp", "rect": [0, 4064, 951, 97], "ans": null, "expRect": [950, 4064, 951, 111], "expAtlas": "assets/atlases/a29.webp"}, {"qid": "m50_q47", "label": "47번 · 빈칸", "kind": "problem", "atlas": "assets/atlases/a29.webp", "rect": [0, 4175, 951, 96], "ans": null, "expRect": [950, 4175, 951, 111], "expAtlas": "assets/atlases/a29.webp"}, {"qid": "m50_q48", "label": "48번 · 개념", "kind": "quiz", "atlas": "assets/atlases/a29.webp", "rect": [0, 4286, 951, 231], "ans": 3, "expRect": [950, 4286, 951, 111], "expAtlas": "assets/atlases/a29.webp"}]}, {"id": "m50_8_p17", "label": "49~50번", "sub": "p.17", "kind": "quiz", "parts": [{"qid": "m50_q49", "label": "49번 · 개념", "kind": "quiz", "atlas": "assets/atlases/a29.webp", "rect": [0, 4517, 951, 234], "ans": 3, "expRect": [950, 4517, 951, 111], "expAtlas": "assets/atlases/a29.webp"}, {"qid": "m50_q50", "label": "50번 · 계산", "kind": "quiz", "atlas": "assets/atlases/a30.webp", "rect": [0, 0, 951, 246], "ans": 2, "expRect": [950, 0, 951, 110], "expAtlas": "assets/atlases/a30.webp"}]}]}, {"id": "m_euler", "name": "오일러-코시 방정식", "items": [{"id": "m_e6", "label": "오일러-코시 예제", "sub": "p.6", "kind": "problem", "atlas": "assets/atlases/a22.webp", "rect": [0, 0, 950, 535]}, {"id": "m_e7", "label": "오일러-코시 예제", "sub": "p.7", "kind": "problem", "atlas": "assets/atlases/a22.webp", "rect": [950, 0, 950, 535]}]}, {"id": "m_lhop", "name": "로피탈 · 이상적분", "items": [{"id": "m_e10", "label": "로피탈 정리 예제", "sub": "p.10", "kind": "problem", "atlas": "assets/atlases/a23.webp", "rect": [0, 0, 950, 535]}, {"id": "m_e11", "label": "로피탈 정리 예제", "sub": "p.11", "kind": "problem", "atlas": "assets/atlases/a23.webp", "rect": [950, 0, 950, 535]}, {"id": "m_e12", "label": "로피탈 정리 예제", "sub": "p.12", "kind": "problem", "atlas": "assets/atlases/a23.webp", "rect": [0, 535, 950, 535]}, {"id": "m_e17", "label": "이상적분 예제", "sub": "p.17", "kind": "problem", "atlas": "assets/atlases/a23.webp", "rect": [950, 535, 950, 535]}, {"id": "m_e18", "label": "이상적분 예제", "sub": "p.18", "kind": "problem", "atlas": "assets/atlases/a23.webp", "rect": [0, 1070, 950, 535]}, {"id": "m_e19", "label": "이상적분 예제", "sub": "p.19", "kind": "problem", "atlas": "assets/atlases/a23.webp", "rect": [950, 1070, 950, 535]}, {"id": "m_e20", "label": "이상적분 예제", "sub": "p.20", "kind": "problem", "atlas": "assets/atlases/a23.webp", "rect": [0, 1605, 950, 535]}, {"id": "m_e21", "label": "이상적분 예제", "sub": "p.21", "kind": "problem", "atlas": "assets/atlases/a23.webp", "rect": [950, 1605, 950, 535]}, {"id": "m_e24", "label": "이상적분 예제", "sub": "p.24", "kind": "problem", "atlas": "assets/atlases/a24.webp", "rect": [0, 0, 950, 535]}]}, {"id": "m_lap1", "name": "라플라스 변환 1", "items": [{"id": "m_l1_4", "label": "라플라스 변환 예제", "sub": "p.4", "kind": "problem", "atlas": "assets/atlases/a25.webp", "rect": [0, 0, 950, 533]}, {"id": "m_l1_5", "label": "라플라스 변환 예제", "sub": "p.5", "kind": "problem", "atlas": "assets/atlases/a25.webp", "rect": [950, 0, 950, 533]}, {"id": "m_l1_6", "label": "라플라스 변환 예제", "sub": "p.6", "kind": "problem", "atlas": "assets/atlases/a25.webp", "rect": [0, 533, 950, 533]}, {"id": "m_l1_7", "label": "라플라스 변환 예제", "sub": "p.7", "kind": "problem", "atlas": "assets/atlases/a25.webp", "rect": [950, 533, 950, 533]}, {"id": "m_l1_8", "label": "라플라스 변환 예제", "sub": "p.8", "kind": "problem", "atlas": "assets/atlases/a25.webp", "rect": [0, 1066, 950, 533]}, {"id": "m_l1_11", "label": "라플라스 변환 예제", "sub": "p.11", "kind": "problem", "atlas": "assets/atlases/a25.webp", "rect": [950, 1066, 950, 533]}, {"id": "m_l1_12", "label": "라플라스 변환 예제", "sub": "p.12", "kind": "problem", "atlas": "assets/atlases/a25.webp", "rect": [0, 1599, 950, 533]}, {"id": "m_l1_13", "label": "라플라스 변환 예제", "sub": "p.13", "kind": "problem", "atlas": "assets/atlases/a25.webp", "rect": [950, 1599, 950, 533]}, {"id": "m_l1_14", "label": "라플라스 변환 예제", "sub": "p.14", "kind": "problem", "atlas": "assets/atlases/a26.webp", "rect": [0, 0, 950, 533]}, {"id": "m_l1_15", "label": "라플라스 변환 예제", "sub": "p.15", "kind": "problem", "atlas": "assets/atlases/a26.webp", "rect": [950, 0, 950, 533]}, {"id": "m_l1_21", "label": "라플라스 변환 예제", "sub": "p.21", "kind": "problem", "atlas": "assets/atlases/a26.webp", "rect": [0, 533, 950, 533]}, {"id": "m_l1_22", "label": "라플라스 변환 예제", "sub": "p.22", "kind": "problem", "atlas": "assets/atlases/a26.webp", "rect": [950, 533, 950, 533]}, {"id": "m_l1_23", "label": "라플라스 변환 예제", "sub": "p.23", "kind": "problem", "atlas": "assets/atlases/a26.webp", "rect": [0, 1066, 950, 533]}, {"id": "m_l1_24", "label": "라플라스 변환 예제", "sub": "p.24", "kind": "problem", "atlas": "assets/atlases/a26.webp", "rect": [950, 1066, 950, 533]}, {"id": "m_l1_25", "label": "라플라스 변환 예제", "sub": "p.25", "kind": "problem", "atlas": "assets/atlases/a26.webp", "rect": [0, 1599, 950, 533]}]}, {"id": "m_lap2", "name": "라플라스 변환 2", "items": [{"id": "m_l2_2", "label": "라플라스 변환 예제", "sub": "p.2", "kind": "problem", "atlas": "assets/atlases/a27.webp", "rect": [0, 0, 950, 533]}, {"id": "m_l2_3", "label": "라플라스 변환 예제", "sub": "p.3", "kind": "problem", "atlas": "assets/atlases/a27.webp", "rect": [950, 0, 950, 533]}, {"id": "m_l2_4", "label": "라플라스 변환 예제", "sub": "p.4", "kind": "problem", "atlas": "assets/atlases/a27.webp", "rect": [0, 533, 950, 533]}]}]}];
+const ATLAS_SIZES = {"assets/atlases/a0.webp": [1900, 5368], "assets/atlases/a1.webp": [950, 1342], "assets/atlases/a2.webp": [1900, 5368], "assets/atlases/a3.webp": [1900, 5368], "assets/atlases/a4.webp": [1900, 5368], "assets/atlases/a5.webp": [1900, 2684], "assets/atlases/a6.webp": [1900, 5368], "assets/atlases/a7.webp": [1900, 2684], "assets/atlases/a8.webp": [1900, 5368], "assets/atlases/a9.webp": [950, 1342], "assets/atlases/a10.webp": [1900, 4026], "assets/atlases/a11.webp": [1900, 5360], "assets/atlases/a12.webp": [1900, 5360], "assets/atlases/a13.webp": [1900, 5360], "assets/atlases/a14.webp": [1900, 5360], "assets/atlases/a15.webp": [950, 1340], "assets/atlases/a16.webp": [1900, 5360], "assets/atlases/a17.webp": [1900, 5360], "assets/atlases/a18.webp": [1900, 2680], "assets/atlases/a19.webp": [1900, 2526], "assets/atlases/a20.webp": [1900, 5083], "assets/atlases/a21.webp": [1900, 2560], "assets/atlases/a22.webp": [1900, 535], "assets/atlases/a23.webp": [1900, 2140], "assets/atlases/a24.webp": [950, 535], "assets/atlases/a25.webp": [1900, 2132], "assets/atlases/a26.webp": [1900, 2132], "assets/atlases/a27.webp": [1900, 1066], "assets/atlases/a28.webp": [1900, 4778], "assets/atlases/a29.webp": [1900, 4751], "assets/atlases/a30.webp": [1900, 246]};
+
+// 디지털 논리회로 정답표 (Ch.09: 1~30, Ch.10: 1~80, Ch.11: 1~48)
+const LOGIC_KEYS = {
+  lg9:  [3,4,3,3,4,4,3,4,3,1, 4,4,2,3,2,1,2,4,2,1, 3,2,4,2,2,2,3,3,4,4],
+  lg10: [1,3,4,3,2,2,3,3,2,3, 2,4,3,3,3,4,4,2,3,1, 1,3,4,3,3,3,4,1,1,2, 4,2,3,3,1,4,1,1,2,3, 1,4,3,1,2,3,2,2,1,4, 2,4,2,3,3,3,1,4,1,1, 4,2,3,2,3,1,2,2,2,2, 2,2,2,3,4,4,2,1,2,2],
+  lg11: [2,3,2,1,3,1,3,4,1,1, 4,3,4,4,3,3,4,2,3,4, 2,1,2,1,2,1,4,1,2,2, 4,1,2,3,3,3,4,1,2,2, 2,2,4,1,4,4,3,2]
+};
+
+// 페이지별 문항 매핑 (디지털 논리회로)
+const LOGIC_PAGES = {
+  lg_18: [1,10], lg_19: [11,19], lg_20: [20,26], lg_21: [27,30],
+  lg_22: [1,15], lg_23: [16,27], lg_24: [28,36], lg_25: [37,47],
+  lg_26: [48,54], lg_27: [55,63], lg_28: [64,74], lg_29: [75,80],
+  lg_30: [1,12], lg_31: [13,21], lg_32: [22,37], lg_33: [38,48]
+};
+
+// 회로이론(Floyd) 자기진단 & 퀴즈 정답표
+const FLOYD_KEYS = {
+  f14: {
+    self: "bcdabcdbacdcac".split(""),
+    quiz: "bccbacaabc".split("")
+  },
+  f15: {
+    self: "badccabcdcbbadbadcbddcb".split(""),
+    quiz: "abaabccaacbaababaa".split("")
+  },
+  f16: {
+    self: "fbadadbbadcdbc".split(""),
+    quiz: "abbcccacabcbaaab".split("")
+  },
+  f17: {
+    self: "acbcdcabadbd".split(""),
+    quiz: "baaccbbcaaaaba".split("")
+  },
+  f19: {
+    self: "dcaaccbdd".split(""),
+    quiz: "cacbaaaabcbba".split("")
+  },
+  f21: {
+    self: "dcaecbcd c".replace(/ /g,"").split(""),
+    quiz: []
+  }
+};
+
+// 전자기학 페이지별 문항 번호 & 정답 ([문항번호, 정답(1~4 또는 null)])
+const EM_PAGES = {
+  em3_p11: [[1,null],[2,null],[3,null]],
+  em3_p12: [[4,null],[5,null],[6,null]],
+  em3_p13: [[7,null],[8,null],[9,null]],
+  em3_p14: [[10,null],[11,null]],
+  em3_p15: [[12,null],[13,null],[14,null]],
+  em3_p16: [[15,null],[16,null],[17,null]],
+  em3_p17: [[18,null],[19,null],[20,null]],
+  em3_p18: [[21,null],[22,null],[23,null]],
+  em3_p19: [[24,null],[25,null],[26,null]],
+  em3_p20: [[27,null],[28,null],[29,null]],
+  em3_p21: [[30,null],[31,null],[32,null]],
+  em3_p22: [[33,null],[34,null],[35,null]],
+  em3_p23: [[36,null],[37,null]],
+  em3_p24: [[38,null],[39,null]],
+  em3_p25: [[40,null],[41,null]],
+  em4_p11: [[1,1],[2,2]],
+  em4_p12: [[3,3],[4,4]],
+  em4_p13: [[5,2],[6,3],[7,3]],
+  em4_p14: [[8,3],[9,4]],
+  em4_p15: [[10,1],[11,2],[12,3]],
+  em4_p16: [[13,1],[14,4]],
+  em4_p17: [[15,1],[16,3],[17,1]],
+  em4_p18: [[18,1],[19,4],[20,2]],
+  em4_p19: [[21,1],[22,1],[23,4]],
+  em4_p20: [[24,3],[25,1],[26,1]],
+  em4_p21: [[27,1],[28,1],[29,2]],
+  em4_p22: [[30,1],[31,2],[32,4]],
+  em4_p23: [[33,1],[34,2]],
+  em4_p24: [[35,1],[36,2],[37,1]],
+  em4_p25: [[38,3],[39,2],[40,3]],
+  em4_p26: [[41,4],[42,2],[43,4]],
+  em4_p27: [[44,4]],
+  em5_p4:  [[1,3],[2,1],[3,4]],
+  em5_p5:  [[4,3],[5,1]],
+  em5_p6:  [[6,2],[7,1]],
+  em5_p7:  [[8,2],[9,2]],
+  em5_p8:  [[10,4],[11,3]],
+  em5_p9:  [[12,3],[13,4]],
+  em5_p10: [[14,4],[15,4]],
+  em5_p11: [[16,2]],
+  em6_p9:  [[1,2],[2,1],[3,2]],
+  em6_p10: [[4,2],[5,3],[6,1]],
+  em6_p11: [[7,1],[8,2],[9,1]],
+  em6_p12: [[10,2],[11,3]],
+  em6_p13: [[12,3]],
+  em6_p14: [[13,1],[14,2],[15,2]],
+  em6_p15: [[16,3],[17,3],[18,1]],
+  em6_p16: [[19,4],[20,4],[21,2]],
+  em6_p17: [[22,1],[23,4],[24,2]],
+  em6_p18: [[25,2],[26,3]],
+  em6_p19: [[27,1],[28,2]]
+};
+
+function safeGet(store, k, fb) { try { return store.getItem(k) || fb; } catch (e) { return fb; } }
+function safeSet(store, k, v) { try { if (!v) store.removeItem(k); else store.setItem(k, v); } catch (e) {} }
+
+let curSubj = safeGet(sessionStorage, "exam_subj", "floyd");
+let curUnit = safeGet(sessionStorage, "exam_unit", "f14");
+let curKind = safeGet(sessionStorage, "exam_kind", "all");
+let curStatus = safeGet(sessionStorage, "exam_status", "all");
+let instantGrade = safeGet(localStorage, "exam_instant_grade_v3", "1") === "1";
+let singleMode = safeGet(localStorage, "exam_single_mode", "1") === "1";
+let curIndex = 0;
+
+let lbList = [];
+let lbIdx = 0;
+let lbScale = 100;
+const openPads = new Set();
+const openAns = new Set();
+const gradedPages = new Set();
+
+function getStatus(id) { return safeGet(localStorage, "exam_st_" + id, ""); }
+function setStatus(id, val) { safeSet(localStorage, "exam_st_" + id, val); }
+function getNote(id) { return safeGet(localStorage, "exam_nt_" + id, ""); }
+function setNote(id, val) { safeSet(localStorage, "exam_nt_" + id, val); }
+function getPick(qid) { return safeGet(localStorage, "exam_pick_" + qid, ""); }
+function setPick(qid, val) { safeSet(localStorage, "exam_pick_" + qid, val); }
+function getDraw(id) { return safeGet(localStorage, "exam_draw_" + id, ""); }
+function setDraw(id, val) { safeSet(localStorage, "exam_draw_" + id, val); }
+
+function makeTileEl(it, lazy, customRect, customAtlas) {
+  if (!customRect && !customAtlas && it.parts && it.parts.length) {
+    const stack = document.createElement("div");
+    stack.className = "parts-stack";
+    it.parts.forEach(p => {
+      const box = document.createElement("div");
+      box.className = "part-item";
+      box.appendChild(makeTileEl(p, lazy));
+      stack.appendChild(box);
+    });
+    return stack;
+  }
+  const [x, y, w, h] = customRect || it.rect;
+  const atlasSrc = customAtlas || it.atlas;
+  const [W, H] = ATLAS_SIZES[atlasSrc] || [w, h];
+  const wrap = document.createElement("div");
+  wrap.className = "tile-crop";
+  wrap.style.paddingTop = ((h / w) * 100).toFixed(4) + "%";
+  const im = document.createElement("img");
+  im.alt = `${it.label} ${it.sub}`;
+  if (lazy) im.loading = "lazy";
+  im.style.left = (-(x / w) * 100).toFixed(4) + "%";
+  im.style.top = (-(y / h) * 100).toFixed(4) + "%";
+  im.style.width = ((W / w) * 100).toFixed(4) + "%";
+  im.style.height = ((H / h) * 100).toFixed(4) + "%";
+  im.src = atlasSrc;
+  wrap.appendChild(im);
+  return wrap;
+}
+
+// 페이지별 객관식 문항 목록 반환
+function getQuestionsForItem(subjId, unitId, it) {
+  if (subjId === "logic" && LOGIC_PAGES[it.id]) {
+    const [a, b] = LOGIC_PAGES[it.id];
+    const keys = LOGIC_KEYS[unitId] || [];
+    const qs = [];
+    for (let n = a; n <= b; n++) {
+      qs.push({
+        qid: `${unitId}_${n}`,
+        label: `${String(n).padStart(2, "0")}번`,
+        opts: ["1", "2", "3", "4"],
+        disp: ["①", "②", "③", "④"],
+        ans: keys[n - 1] ? String(keys[n - 1]) : null
+      });
+    }
+    return qs;
+  }
+  if (subjId === "floyd" && it.kind === "quiz" && FLOYD_KEYS[unitId]) {
+    const fk = FLOYD_KEYS[unitId];
+    const qs = [];
+    const hasSelf = it.label.includes("자기");
+    const hasQuiz = it.label.includes("퀴즈");
+    const unitObj = DATA.find(s => s.id === "floyd").units.find(u => u.id === unitId);
+    const quizItems = unitObj.items.filter(x => x.kind === "quiz");
+    const idx = quizItems.findIndex(x => x.id === it.id);
+    // Split self-test across pages mentioning 자기진단, and quiz across pages mentioning 퀴즈
+    if (hasSelf && fk.self.length) {
+      const selfPages = quizItems.filter(x => x.label.includes("자기"));
+      const pIdx = selfPages.findIndex(x => x.id === it.id);
+      const per = Math.ceil(fk.self.length / selfPages.length);
+      const start = pIdx * per;
+      const end = Math.min(fk.self.length, start + per);
+      for (let i = start; i < end; i++) {
+        const ans = fk.self[i];
+        const opts = (ans === "e" || ans === "f") ? ["a","b","c","d","e","f"] : ["a","b","c","d"];
+        qs.push({
+          qid: `${unitId}_s${i+1}`,
+          label: `진단${i+1}`,
+          opts,
+          disp: opts,
+          ans
+        });
+      }
+    }
+    if (hasQuiz && fk.quiz.length) {
+      const qPages = quizItems.filter(x => x.label.includes("퀴즈"));
+      const pIdx = qPages.findIndex(x => x.id === it.id);
+      const per = Math.ceil(fk.quiz.length / qPages.length);
+      const start = pIdx * per;
+      const end = Math.min(fk.quiz.length, start + per);
+      for (let i = start; i < end; i++) {
+        const ans = fk.quiz[i];
+        qs.push({
+          qid: `${unitId}_q${i+1}`,
+          label: `퀴즈${i+1}`,
+          opts: ["a","b","c","d"],
+          disp: ["a","b","c","d"],
+          ans
+        });
+      }
+    }
+    return qs;
+  }
+  if (subjId === "em") {
+    const list = it.parts ? it.parts : [it];
+    return list.map(p => ({
+      qid: p.qid || p.id,
+      label: p.label,
+      opts: ["1", "2", "3", "4"],
+      disp: ["①", "②", "③", "④"],
+      ans: p.ans ? String(p.ans) : null
+    }));
+  }
+  if (subjId === "math") {
+    const list = it.parts ? it.parts.filter(p => p.kind === "quiz") : (it.kind === "quiz" ? [it] : []);
+    return list.map(p => ({
+      qid: p.qid || p.id,
+      label: p.label.replace(/\s*·.*$/, ""),
+      opts: ["1", "2", "3", "4", "5"],
+      disp: ["①", "②", "③", "④", "⑤"],
+      ans: p.ans ? String(p.ans) : null
+    }));
+  }
+  return [];
+}
+
+function isSubjective(subjId, it) {
+  return subjId === "math" || (subjId === "floyd" && it.kind === "problem");
+}
+
+function itemHasWrong(subjId, unitId, it) {
+  const qs = getQuestionsForItem(subjId, unitId, it);
+  return qs.some(q => {
+    const p = getPick(q.qid);
+    return p && q.ans && p !== q.ans;
+  });
+}
+
+function countDone(items) {
+  let done = 0, star = 0;
+  for (const it of items) {
+    const s = getStatus(it.id);
+    if (s === "done") done++;
+    else if (s === "star") star++;
+  }
+  return { done, star, total: items.length };
+}
+
+function countQuizStats() {
+  let tried = 0, right = 0;
+  for (const [uid, keys] of Object.entries(LOGIC_KEYS)) {
+    keys.forEach((ans, i) => {
+      const p = getPick(`${uid}_${i+1}`);
+      if (p) {
+        tried++;
+        if (p === String(ans)) right++;
+      }
+    });
+  }
+  for (const [uid, fk] of Object.entries(FLOYD_KEYS)) {
+    fk.self.forEach((ans, i) => {
+      const p = getPick(`${uid}_s${i+1}`);
+      if (p) { tried++; if (p === ans) right++; }
+    });
+    fk.quiz.forEach((ans, i) => {
+      const p = getPick(`${uid}_q${i+1}`);
+      if (p) { tried++; if (p === ans) right++; }
+    });
+  }
+  const mathSubj = DATA.find(s => s.id === "math");
+  if (mathSubj) {
+    mathSubj.units.forEach(u => u.items.forEach(it => {
+      if (it.kind !== "quiz" || !it.ans) return;
+      const p = getPick(it.id);
+      if (p) { tried++; if (p === String(it.ans)) right++; }
+    }));
+  }
+  const emSubj = DATA.find(s => s.id === "em");
+  if (emSubj) {
+    emSubj.units.forEach(u => u.items.forEach(it => {
+      if (!it.ans) return;
+      const p = getPick(it.id);
+      if (p) { tried++; if (p === String(it.ans)) right++; }
+    }));
+  }
+  return { tried, right };
+}
+
+function initScratchCanvas(canvas, itemId) {
+  const ctx = canvas.getContext("2d");
+  let color = "#111827";
+  let lineWidth = 2.2;
+  let drawing = false;
+  let lastX = 0, lastY = 0;
+
+  function resize() {
+    const ratio = Math.min(window.devicePixelRatio || 1, 2);
+    const w = canvas.clientWidth || 320;
+    const h = canvas.clientHeight || 210;
+    const saved = getDraw(itemId);
+    canvas.width = Math.floor(w * ratio);
+    canvas.height = Math.floor(h * ratio);
+    ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+    if (saved) {
+      const img = new Image();
+      img.onload = () => ctx.drawImage(img, 0, 0, w, h);
+      img.src = saved;
+    }
+  }
+  // Defer initial size slightly so layout width is settled
+  requestAnimationFrame(resize);
+
+  function pos(e) {
+    const r = canvas.getBoundingClientRect();
+    const t = e.touches ? e.touches[0] : e;
+    return [t.clientX - r.left, t.clientY - r.top];
+  }
+  function start(e) {
+    e.preventDefault();
+    drawing = true;
+    [lastX, lastY] = pos(e);
+  }
+  function move(e) {
+    if (!drawing) return;
+    e.preventDefault();
+    const [x, y] = pos(e);
+    ctx.strokeStyle = color;
+    ctx.lineWidth = lineWidth;
+    if (color === "ERASE") {
+      ctx.globalCompositeOperation = "destination-out";
+      ctx.lineWidth = 16;
+    } else {
+      ctx.globalCompositeOperation = "source-over";
+    }
+    ctx.beginPath();
+    ctx.moveTo(lastX, lastY);
+    ctx.lineTo(x, y);
+    ctx.stroke();
+    lastX = x; lastY = y;
+  }
+  function end() {
+    if (!drawing) return;
+    drawing = false;
+    ctx.globalCompositeOperation = "source-over";
+    try { setDraw(itemId, canvas.toDataURL("image/png")); } catch (e) {}
+  }
+
+  canvas.addEventListener("pointerdown", start);
+  canvas.addEventListener("pointermove", move);
+  window.addEventListener("pointerup", end);
+  canvas.addEventListener("pointercancel", end);
+
+  return {
+    setPen(c, w) { color = c; lineWidth = w; },
+    clear() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      setDraw(itemId, "");
+    }
+  };
+}
+
+function render() {
+  const allItems = DATA.flatMap(s => s.units.flatMap(u => u.items));
+  const ov = countDone(allItems);
+  const qs = countQuizStats();
+  document.getElementById("overallStat").textContent =
+    `${ov.done}/${ov.total} 완료 · 객관식 ${qs.right}/${qs.tried}`;
+  document.getElementById("progressFill").style.width = ov.total ? `${(ov.done / ov.total * 100).toFixed(1)}%` : "0%";
+
+  let subj = DATA.find(s => s.id === curSubj) || DATA[0];
+  curSubj = subj.id;
+  let unit = subj.units.find(u => u.id === curUnit) || subj.units[0];
+  curUnit = unit.id;
+
+  const sStrip = document.getElementById("subjectStrip");
+  sStrip.innerHTML = "";
+  for (const s of DATA) {
+    const c = countDone(s.units.flatMap(u => u.items));
+    const btn = document.createElement("button");
+    btn.className = "pill" + (s.id === curSubj ? " active" : "");
+    btn.innerHTML = `${s.name} <span class="cnt">${c.done}/${c.total}</span>`;
+    btn.onclick = () => {
+      curSubj = s.id;
+      curUnit = s.units[0].id;
+      curKind = "all";
+      curIndex = 0;
+      safeSet(sessionStorage, "exam_subj", curSubj);
+      safeSet(sessionStorage, "exam_unit", curUnit);
+      curIndex = 0;
+      safeSet(sessionStorage, "exam_kind", curKind);
+        curIndex = 0;
+      render();
+    };
+    sStrip.appendChild(btn);
+  }
+
+  const uStrip = document.getElementById("unitStrip");
+  uStrip.innerHTML = "";
+  for (const u of subj.units) {
+    const c = countDone(u.items);
+    const btn = document.createElement("button");
+    btn.className = "pill sub" + (u.id === curUnit ? " active" : "");
+    btn.innerHTML = `${u.name} <span class="cnt">${c.done}/${c.total}</span>`;
+    btn.onclick = () => {
+      curUnit = u.id;
+      safeSet(sessionStorage, "exam_unit", curUnit);
+      curIndex = 0;
+      render();
+    };
+    uStrip.appendChild(btn);
+  }
+
+  const kGroup = document.getElementById("kindGroup");
+  kGroup.innerHTML = "";
+  if (subj.hasKinds) {
+    const kinds = [["all", "전체"], ["problem", "연습문제"], ["quiz", "자기진단·퀴즈"], ["answer", "해답"]];
+    for (const [k, label] of kinds) {
+      const btn = document.createElement("button");
+      btn.className = "chip" + (curKind === k ? " active" : "");
+      btn.textContent = label;
+      btn.onclick = () => {
+        curKind = k;
+        safeSet(sessionStorage, "exam_kind", curKind);
+        curIndex = 0;
+        render();
+      };
+      kGroup.appendChild(btn);
+    }
+  }
+
+  const stGroup = document.getElementById("statusGroup");
+  stGroup.innerHTML = "";
+  const statuses = [["all", "전체"], ["todo", "안 푼 것"], ["wrong", "✕ 오답"], ["star", "★ 다시볼것"], ["done", "✓ 완료"]];
+  for (const [st, label] of statuses) {
+    const btn = document.createElement("button");
+    btn.className = "chip" + (curStatus === st ? " active" : "");
+    btn.textContent = label;
+    btn.onclick = () => {
+      curStatus = st;
+      safeSet(sessionStorage, "exam_status", curStatus);
+      curIndex = 0;
+      render();
+    };
+    stGroup.appendChild(btn);
+  }
+
+  document.getElementById("scopeNote").textContent = subj.note;
+  const modeActions = document.getElementById("modeActions");
+  modeActions.innerHTML = "";
+  const vBtn = document.createElement("button");
+  vBtn.className = "mini-btn" + (singleMode ? " active" : "");
+  vBtn.textContent = singleMode ? "보기: 1개씩 크게" : "보기: 전체 목록";
+  vBtn.onclick = () => {
+    singleMode = !singleMode;
+    safeSet(localStorage, "exam_single_mode", singleMode ? "1" : "0");
+    render();
+  };
+  modeActions.appendChild(vBtn);
+  if (subj.id === "logic" || subj.id === "floyd" || subj.id === "em" || subj.id === "math") {
+    const gBtn = document.createElement("button");
+    gBtn.className = "mini-btn" + (instantGrade ? " active" : "");
+    gBtn.textContent = instantGrade ? "채점: 즉시 확인" : "채점: 나중에 확인";
+    gBtn.onclick = () => {
+      instantGrade = !instantGrade;
+      safeSet(localStorage, "exam_instant_grade_v3", instantGrade ? "1" : "0");
+      render();
+    };
+    modeActions.appendChild(gBtn);
+  }
+
+  const filtered = unit.items.filter(it => {
+    if (subj.hasKinds && curKind !== "all" && it.kind !== curKind) return false;
+    const st = getStatus(it.id);
+    if (curStatus === "todo" && st !== "") return false;
+    if (curStatus === "wrong" && !itemHasWrong(subj.id, unit.id, it)) return false;
+    if (curStatus === "star" && st !== "star") return false;
+    if (curStatus === "done" && st !== "done") return false;
+    return true;
+  });
+  lbList = filtered;
+
+  const grid = document.getElementById("cardGrid");
+  grid.innerHTML = "";
+  grid.className = "grid" + (singleMode ? " single-mode" : "");
+  document.querySelectorAll(".pager-bar").forEach(el => el.remove());
+
+  if (!filtered.length) {
+    grid.innerHTML = `<div class="empty">해당 조건에 맞는 문제가 없어요.</div>`;
+    return;
+  }
+
+  if (curIndex >= filtered.length) curIndex = filtered.length - 1;
+  if (curIndex < 0) curIndex = 0;
+
+  function makePager(isBottom) {
+    const bar = document.createElement("div");
+    bar.className = "pager-bar" + (isBottom ? " bottom" : "");
+    const prev = document.createElement("button");
+    prev.className = "pager-btn";
+    prev.textContent = "← 이전";
+    prev.disabled = curIndex <= 0;
+    prev.onclick = () => { curIndex--; render(); window.scrollTo({top: 0, behavior: "smooth"}); };
+
+    const pos = document.createElement("span");
+    pos.className = "pager-pos";
+    pos.textContent = `${curIndex + 1} / ${filtered.length}`;
+
+    const next = document.createElement("button");
+    next.className = "pager-btn";
+    next.textContent = "다음 →";
+    next.disabled = curIndex >= filtered.length - 1;
+    next.onclick = () => { curIndex++; render(); window.scrollTo({top: 0, behavior: "smooth"}); };
+
+    bar.append(prev, pos, next);
+    return bar;
+  }
+
+  if (singleMode) {
+    grid.parentNode.insertBefore(makePager(false), grid);
+  }
+
+  const unitAnswers = unit.items.filter(x => x.kind === "answer");
+  const toRender = singleMode ? [[filtered[curIndex], curIndex]] : filtered.map((it, idx) => [it, idx]);
+
+  toRender.forEach(([it, idx]) => {
+    const st = getStatus(it.id);
+    const subjFlag = isSubjective(subj.id, it);
+    const padOpen = subjFlag || openPads.has(it.id);
+    const qList = getQuestionsForItem(subj.id, unit.id, it);
+
+    const card = document.createElement("article");
+    card.className = "card" + (st === "done" ? " is-done" : st === "star" ? " is-star" : "");
+
+    const head = document.createElement("div");
+    head.className = "card-head";
+    head.innerHTML = `
+      <div class="card-meta">
+        <div class="card-title">${it.label}</div>
+        <div class="card-sub">${unit.name} · ${it.sub}</div>
+      </div>
+      <div class="actions">
+        ${!subjFlag && it.kind !== "answer" ? `<button class="btn-act ${padOpen ? "active-open" : ""}" data-act="pad">✏️ 풀이</button>` : ""}
+        <button class="btn-act ${st === "done" ? "active-done" : ""}" data-act="done">✓ 완료</button>
+        <button class="btn-act ${st === "star" ? "active-star" : ""}" data-act="star">★</button>
+      </div>
+    `;
+    const padBtn = head.querySelector('[data-act="pad"]');
+    if (padBtn) {
+      padBtn.onclick = () => {
+        if (openPads.has(it.id)) openPads.delete(it.id);
+        else openPads.add(it.id);
+        render();
+      };
+    }
+    head.querySelector('[data-act="done"]').onclick = () => {
+      setStatus(it.id, getStatus(it.id) === "done" ? "" : "done");
+      render();
+    };
+    head.querySelector('[data-act="star"]').onclick = () => {
+      setStatus(it.id, getStatus(it.id) === "star" ? "" : "star");
+      render();
+    };
+
+    const imgBox = document.createElement("div");
+    imgBox.className = "img-box";
+    const tileEl = makeTileEl(it, true);
+    const hint = document.createElement("span");
+    hint.className = "zoom-hint";
+    hint.textContent = "눌러서 확대";
+    imgBox.append(tileEl, hint);
+    imgBox.onclick = () => openLb(idx);
+
+    card.append(head, imgBox);
+    const sideEl = document.createElement("div");
+    sideEl.className = "card-side";
+
+    // 1) 객관식 답안지 (OMR)
+    if (qList.length) {
+      const solveBox = document.createElement("div");
+      solveBox.className = "solve-box";
+      const showGrade = instantGrade || gradedPages.has(it.id);
+      let okCnt = 0, tryCnt = 0;
+      qList.forEach(q => {
+        const p = getPick(q.qid);
+        if (p) { tryCnt++; if (q.ans && p === q.ans) okCnt++; }
+      });
+
+      const sh = document.createElement("div");
+      sh.className = "solve-head";
+      const hasKeys = qList.some(q => q.ans);
+      sh.innerHTML = `<span>객관식 답안 (${tryCnt}/${qList.length}${hasKeys && showGrade ? ` · 정답 ${okCnt}` : ""})</span>`;
+      const sBtns = document.createElement("div");
+      sBtns.className = "mode-actions";
+      if (hasKeys && !instantGrade) {
+        const cb = document.createElement("button");
+        cb.className = "mini-btn" + (gradedPages.has(it.id) ? " active" : "");
+        cb.textContent = gradedPages.has(it.id) ? "채점 숨기기" : "이 페이지 채점";
+        cb.onclick = () => {
+          if (gradedPages.has(it.id)) gradedPages.delete(it.id);
+          else gradedPages.add(it.id);
+          render();
+        };
+        sBtns.appendChild(cb);
+      }
+      if (tryCnt > 0) {
+        const clr = document.createElement("button");
+        clr.className = "mini-btn";
+        clr.textContent = "초기화";
+        clr.onclick = () => {
+          qList.forEach(q => setPick(q.qid, ""));
+          gradedPages.delete(it.id);
+          render();
+        };
+        sBtns.appendChild(clr);
+      }
+      sh.appendChild(sBtns);
+      solveBox.appendChild(sh);
+
+      const list = document.createElement("div");
+      list.className = "omr-list";
+      qList.forEach(q => {
+        const row = document.createElement("div");
+        row.className = "omr-row";
+        const qLbl = document.createElement("span");
+        qLbl.className = "omr-q";
+        qLbl.textContent = q.label;
+
+        const btns = document.createElement("div");
+        btns.className = "omr-btns";
+        const picked = getPick(q.qid);
+
+        q.opts.forEach((opt, oi) => {
+          const b = document.createElement("button");
+          b.className = "omr-btn";
+          b.textContent = q.disp[oi];
+          if (picked === opt) {
+            if (showGrade && q.ans) {
+              b.classList.add(picked === q.ans ? "correct" : "wrong");
+            } else {
+              b.classList.add("picked");
+            }
+          } else if (showGrade && picked && q.ans && opt === q.ans && picked !== q.ans) {
+            b.classList.add("reveal");
+          }
+          b.onclick = () => {
+            setPick(q.qid, getPick(q.qid) === opt ? "" : opt);
+            render();
+          };
+          btns.appendChild(b);
+        });
+
+        row.append(qLbl, btns);
+        if (q.ans && showGrade && picked) {
+          const mk = document.createElement("span");
+          const isOk = picked === q.ans;
+          mk.className = "omr-mark " + (isOk ? "ok" : "no");
+          mk.textContent = isOk ? "O" : `✕(${q.ans})`;
+          row.appendChild(mk);
+        }
+        list.appendChild(row);
+      });
+      solveBox.appendChild(list);
+      const expParts = it.parts ? it.parts.filter(p => p.expRect) : (it.expRect ? [it] : []);
+      if ((subj.id === "em" || subj.id === "math") && expParts.length) {
+        const anyPicked = qList.some(q => !!getPick(q.qid));
+        const expShown = (showGrade && anyPicked) || openAns.has(it.id);
+        const expBar = document.createElement("div");
+        expBar.style.marginTop = "8px";
+        expBar.style.display = "flex";
+        expBar.style.justifyContent = "flex-end";
+        const expBtn = document.createElement("button");
+        expBtn.className = "mini-btn" + (expShown ? " active" : "");
+        expBtn.textContent = expShown ? "해설 숨기기" : "해설 보기";
+        expBtn.onclick = () => {
+          if (openAns.has(it.id)) openAns.delete(it.id);
+          else openAns.add(it.id);
+          render();
+        };
+        expBar.appendChild(expBtn);
+        solveBox.appendChild(expBar);
+        if (expShown) {
+          const expDrawer = document.createElement("div");
+          expDrawer.className = "ans-drawer";
+          const toShow = openAns.has(it.id) ? expParts : expParts.filter(p => !p.qid || !!getPick(p.qid) || p.kind === "problem");
+          (toShow.length ? toShow : expParts).forEach(p => {
+            const lbl = document.createElement("div");
+            lbl.style.cssText = "font-size:11px;font-weight:700;color:var(--muted);margin:6px 0 3px;";
+            lbl.textContent = p.label + " 해설";
+            expDrawer.append(lbl, makeTileEl(p, false, p.expRect, p.expAtlas));
+          });
+          solveBox.appendChild(expDrawer);
+        }
+      }
+      sideEl.appendChild(solveBox);
+    }
+
+    // 2) 주관식 풀이 공간 (손글씨 연습장 + 해답 보기)
+    if (padOpen) {
+      const padBox = document.createElement("div");
+      padBox.className = "pad-box";
+
+      const tools = document.createElement("div");
+      tools.className = "pad-tools";
+      tools.innerHTML = `<span class="pad-label">✏️ 풀이 연습장 (손글씨 자동 저장)</span>`;
+      const pBtns = document.createElement("div");
+      pBtns.className = "pad-btns";
+
+      const colors = [["#111827", "검정"], ["#2563eb", "파랑"], ["#dc2626", "빨강"]];
+      let dots = [];
+      const canvasWrap = document.createElement("div");
+      canvasWrap.className = "pad-canvas-wrap";
+      const canvas = document.createElement("canvas");
+      canvas.className = "sketch";
+      canvasWrap.appendChild(canvas);
+      const ctrl = initScratchCanvas(canvas, it.id);
+
+      colors.forEach(([hex, name], ci) => {
+        const d = document.createElement("button");
+        d.className = "color-dot" + (ci === 0 ? " active" : "");
+        d.style.background = hex;
+        d.title = name;
+        d.onclick = () => {
+          dots.forEach(x => x.classList.remove("active"));
+          d.classList.add("active");
+          ctrl.setPen(hex, 2.2);
+        };
+        dots.push(d);
+        pBtns.appendChild(d);
+      });
+
+      const er = document.createElement("button");
+      er.className = "mini-btn";
+      er.textContent = "지우개";
+      er.onclick = () => {
+        dots.forEach(x => x.classList.remove("active"));
+        ctrl.setPen("ERASE", 16);
+      };
+
+      const tallBtn = document.createElement("button");
+      tallBtn.className = "mini-btn";
+      tallBtn.textContent = "넓게";
+      tallBtn.onclick = () => {
+        const isTall = canvas.classList.toggle("tall");
+        tallBtn.textContent = isTall ? "보통" : "넓게";
+      };
+
+      const clrBtn = document.createElement("button");
+      clrBtn.className = "mini-btn";
+      clrBtn.textContent = "지우기";
+      clrBtn.onclick = () => ctrl.clear();
+
+      pBtns.append(er, tallBtn, clrBtn);
+
+      const mathExpParts = it.parts ? it.parts.filter(p => p.expRect) : (it.expRect ? [it] : []);
+      if (subj.id === "math" && mathExpParts.length) {
+        const mAnsBtn = document.createElement("button");
+        mAnsBtn.className = "mini-btn" + (openAns.has(it.id) ? " active" : "");
+        mAnsBtn.textContent = openAns.has(it.id) ? "해설 닫기" : "정답·해설";
+        mAnsBtn.onclick = () => {
+          if (openAns.has(it.id)) openAns.delete(it.id);
+          else openAns.add(it.id);
+          render();
+        };
+        pBtns.appendChild(mAnsBtn);
+      }
+      if (subj.id === "floyd" && it.kind === "problem" && unitAnswers.length) {
+        const ansBtn = document.createElement("button");
+        ansBtn.className = "mini-btn" + (openAns.has(it.id) ? " active" : "");
+        ansBtn.textContent = openAns.has(it.id) ? "해답 닫기" : "해답 보기";
+        ansBtn.onclick = () => {
+          if (openAns.has(it.id)) openAns.delete(it.id);
+          else openAns.add(it.id);
+          render();
+        };
+        pBtns.appendChild(ansBtn);
+      }
+
+      tools.appendChild(pBtns);
+      padBox.append(tools, canvasWrap);
+
+      if (openAns.has(it.id) && subj.id === "math" && mathExpParts.length) {
+        const ansDrawer = document.createElement("div");
+        ansDrawer.className = "ans-drawer";
+        mathExpParts.forEach(p => {
+          const lbl = document.createElement("div");
+          lbl.style.cssText = "font-size:11px;font-weight:700;color:var(--muted);margin:6px 0 3px;";
+          lbl.textContent = p.label + " 해설";
+          ansDrawer.append(lbl, makeTileEl(p, false, p.expRect, p.expAtlas));
+        });
+        padBox.appendChild(ansDrawer);
+      } else if (openAns.has(it.id) && unitAnswers.length) {
+        const ansDrawer = document.createElement("div");
+        ansDrawer.className = "ans-drawer";
+        unitAnswers.forEach(ax => ansDrawer.appendChild(makeTileEl(ax, false)));
+        padBox.appendChild(ansDrawer);
+      }
+
+      sideEl.appendChild(padBox);
+    }
+
+    const foot = document.createElement("div");
+    foot.className = "card-foot";
+    const inp = document.createElement("textarea");
+    inp.className = "note-input";
+    inp.rows = subjFlag ? 2 : 1;
+    inp.placeholder = subjFlag ? "최종 답안 · 풀이 메모 (자동 저장)" : "공식 · 오답 메모 (자동 저장)";
+    inp.value = getNote(it.id);
+    inp.oninput = () => setNote(it.id, inp.value.trim());
+    foot.appendChild(inp);
+
+    sideEl.appendChild(foot);
+    if (qList.length || padOpen) card.classList.add("has-side");
+    card.appendChild(sideEl);
+    grid.appendChild(card);
+  });
+
+  if (singleMode && filtered.length > 1) {
+    grid.parentNode.insertBefore(makePager(true), grid.nextSibling);
+  }
+}
+
+let lbPanelOpen = true;
+
+function openLb(idx) {
+  lbIdx = idx;
+  lbScale = 100;
+  updateLb();
+  document.getElementById("lightbox").classList.add("open");
+}
+
+function renderLbPanel(it) {
+  const panel = document.getElementById("lbPanel");
+  const toggleBtn = document.getElementById("lbPanelToggle");
+  panel.innerHTML = "";
+
+  const subj = DATA.find(s => s.id === curSubj) || DATA[0];
+  const unit = subj.units.find(u => u.id === curUnit) || subj.units[0];
+  const unitAnswers = unit.items.filter(x => x.kind === "answer");
+  const qList = getQuestionsForItem(subj.id, unit.id, it);
+  const subjFlag = isSubjective(subj.id, it);
+  const padOpen = subjFlag || openPads.has(it.id);
+
+  if (it.kind === "answer" && !qList.length) {
+    panel.classList.add("hidden");
+    toggleBtn.style.display = "none";
+    return;
+  }
+  toggleBtn.style.display = "";
+  panel.classList.toggle("hidden", !lbPanelOpen);
+  toggleBtn.style.background = lbPanelOpen ? "var(--accent)" : "rgba(255,255,255,0.1)";
+  if (!lbPanelOpen) return;
+
+  // 1) 객관식 답안지
+  if (qList.length) {
+    const solveBox = document.createElement("div");
+    solveBox.className = "solve-box";
+    const showGrade = instantGrade || gradedPages.has(it.id);
+    let okCnt = 0, tryCnt = 0;
+    qList.forEach(q => {
+      const p = getPick(q.qid);
+      if (p) { tryCnt++; if (q.ans && p === q.ans) okCnt++; }
+    });
+
+    const sh = document.createElement("div");
+    sh.className = "solve-head";
+    const hasKeys = qList.some(q => q.ans);
+    sh.innerHTML = `<span>객관식 답안 (${tryCnt}/${qList.length}${hasKeys && showGrade ? ` · 정답 ${okCnt}` : ""})</span>`;
+    const sBtns = document.createElement("div");
+    sBtns.className = "mode-actions";
+    if (hasKeys && !instantGrade) {
+      const cb = document.createElement("button");
+      cb.className = "mini-btn" + (gradedPages.has(it.id) ? " active" : "");
+      cb.textContent = gradedPages.has(it.id) ? "채점 숨기기" : "채점";
+      cb.onclick = () => {
+        if (gradedPages.has(it.id)) gradedPages.delete(it.id);
+        else gradedPages.add(it.id);
+        renderLbPanel(it);
+      };
+      sBtns.appendChild(cb);
+    }
+    if (tryCnt > 0) {
+      const clr = document.createElement("button");
+      clr.className = "mini-btn";
+      clr.textContent = "초기화";
+      clr.onclick = () => {
+        qList.forEach(q => setPick(q.qid, ""));
+        gradedPages.delete(it.id);
+        renderLbPanel(it);
+      };
+      sBtns.appendChild(clr);
+    }
+    sh.appendChild(sBtns);
+    solveBox.appendChild(sh);
+
+    const list = document.createElement("div");
+    list.className = "omr-list";
+    qList.forEach(q => {
+      const row = document.createElement("div");
+      row.className = "omr-row";
+      const qLbl = document.createElement("span");
+      qLbl.className = "omr-q";
+      qLbl.textContent = q.label;
+
+      const btns = document.createElement("div");
+      btns.className = "omr-btns";
+      const picked = getPick(q.qid);
+
+      q.opts.forEach((opt, oi) => {
+        const b = document.createElement("button");
+        b.className = "omr-btn";
+        b.textContent = q.disp[oi];
+        if (picked === opt) {
+          if (showGrade && q.ans) b.classList.add(picked === q.ans ? "correct" : "wrong");
+          else b.classList.add("picked");
+        } else if (showGrade && picked && q.ans && opt === q.ans && picked !== q.ans) {
+          b.classList.add("reveal");
+        }
+        b.onclick = () => {
+          setPick(q.qid, getPick(q.qid) === opt ? "" : opt);
+          renderLbPanel(it);
+        };
+        btns.appendChild(b);
+      });
+
+      row.append(qLbl, btns);
+      if (q.ans && showGrade && picked) {
+        const mk = document.createElement("span");
+        const isOk = picked === q.ans;
+        mk.className = "omr-mark " + (isOk ? "ok" : "no");
+        mk.textContent = isOk ? "O" : `✕(${q.ans})`;
+        row.appendChild(mk);
+      }
+      list.appendChild(row);
+    });
+    solveBox.appendChild(list);
+
+    const expParts = it.parts ? it.parts.filter(p => p.expRect) : (it.expRect ? [it] : []);
+    if ((subj.id === "em" || subj.id === "math") && expParts.length) {
+      const anyPicked = qList.some(q => !!getPick(q.qid));
+      const expShown = (showGrade && anyPicked) || openAns.has(it.id);
+      const expBar = document.createElement("div");
+      expBar.style.marginTop = "8px";
+      expBar.style.display = "flex";
+      expBar.style.justifyContent = "flex-end";
+      const expBtn = document.createElement("button");
+      expBtn.className = "mini-btn" + (expShown ? " active" : "");
+      expBtn.textContent = expShown ? "해설 숨기기" : "해설 보기";
+      expBtn.onclick = () => {
+        if (openAns.has(it.id)) openAns.delete(it.id);
+        else openAns.add(it.id);
+        renderLbPanel(it);
+      };
+      expBar.appendChild(expBtn);
+      solveBox.appendChild(expBar);
+      if (expShown) {
+        const expDrawer = document.createElement("div");
+        expDrawer.className = "ans-drawer";
+        const toShow = openAns.has(it.id) ? expParts : expParts.filter(p => !p.qid || !!getPick(p.qid) || p.kind === "problem");
+        (toShow.length ? toShow : expParts).forEach(p => {
+          const lbl = document.createElement("div");
+          lbl.style.cssText = "font-size:11px;font-weight:700;color:var(--muted);margin:6px 0 3px;";
+          lbl.textContent = p.label + " 해설";
+          expDrawer.append(lbl, makeTileEl(p, false, p.expRect, p.expAtlas));
+        });
+        solveBox.appendChild(expDrawer);
+      }
+    }
+    panel.appendChild(solveBox);
+  }
+
+  // 객관식 페이지에서도 손글씨 풀이장 열기 토글
+  if (!subjFlag && it.kind !== "answer") {
+    const tRow = document.createElement("div");
+    tRow.className = "lb-panel-toggle-row";
+    tRow.innerHTML = `<span class="pad-label">✏️ 손글씨 풀이 공간</span>`;
+    const tBtn = document.createElement("button");
+    tBtn.className = "mini-btn" + (padOpen ? " active" : "");
+    tBtn.textContent = padOpen ? "연습장 접기" : "연습장 열기";
+    tBtn.onclick = () => {
+      if (openPads.has(it.id)) openPads.delete(it.id);
+      else openPads.add(it.id);
+      renderLbPanel(it);
+    };
+    tRow.appendChild(tBtn);
+    panel.appendChild(tRow);
+  }
+
+  // 2) 손글씨 연습장
+  if (padOpen) {
+    const padBox = document.createElement("div");
+    padBox.className = "pad-box";
+
+    const tools = document.createElement("div");
+    tools.className = "pad-tools";
+    tools.innerHTML = `<span class="pad-label">✏️ 풀이 연습장 (자동 저장)</span>`;
+    const pBtns = document.createElement("div");
+    pBtns.className = "pad-btns";
+
+    const colors = [["#111827", "검정"], ["#2563eb", "파랑"], ["#dc2626", "빨강"]];
+    let dots = [];
+    const canvasWrap = document.createElement("div");
+    canvasWrap.className = "pad-canvas-wrap";
+    const canvas = document.createElement("canvas");
+    canvas.className = "sketch";
+    canvasWrap.appendChild(canvas);
+    const ctrl = initScratchCanvas(canvas, it.id);
+
+    colors.forEach(([hex, name], ci) => {
+      const d = document.createElement("button");
+      d.className = "color-dot" + (ci === 0 ? " active" : "");
+      d.style.background = hex;
+      d.title = name;
+      d.onclick = () => {
+        dots.forEach(x => x.classList.remove("active"));
+        d.classList.add("active");
+        ctrl.setPen(hex, 2.2);
+      };
+      dots.push(d);
+      pBtns.appendChild(d);
+    });
+
+    const er = document.createElement("button");
+    er.className = "mini-btn";
+    er.textContent = "지우개";
+    er.onclick = () => {
+      dots.forEach(x => x.classList.remove("active"));
+      ctrl.setPen("ERASE", 16);
+    };
+
+    const tallBtn = document.createElement("button");
+    tallBtn.className = "mini-btn";
+    tallBtn.textContent = "넓게";
+    tallBtn.onclick = () => {
+      const isTall = canvas.classList.toggle("tall");
+      tallBtn.textContent = isTall ? "보통" : "넓게";
+    };
+
+    const clrBtn = document.createElement("button");
+    clrBtn.className = "mini-btn";
+    clrBtn.textContent = "지우기";
+    clrBtn.onclick = () => ctrl.clear();
+
+    pBtns.append(er, tallBtn, clrBtn);
+
+    if (subj.id === "math" && it.expRect) {
+      const mAnsBtn = document.createElement("button");
+      mAnsBtn.className = "mini-btn" + (openAns.has(it.id) ? " active" : "");
+      mAnsBtn.textContent = openAns.has(it.id) ? "해설 닫기" : "정답·해설";
+      mAnsBtn.onclick = () => {
+        if (openAns.has(it.id)) openAns.delete(it.id);
+        else openAns.add(it.id);
+        renderLbPanel(it);
+      };
+      pBtns.appendChild(mAnsBtn);
+    }
+    if (subj.id === "floyd" && it.kind === "problem" && unitAnswers.length) {
+      const ansBtn = document.createElement("button");
+      ansBtn.className = "mini-btn" + (openAns.has(it.id) ? " active" : "");
+      ansBtn.textContent = openAns.has(it.id) ? "해답 닫기" : "해답 보기";
+      ansBtn.onclick = () => {
+        if (openAns.has(it.id)) openAns.delete(it.id);
+        else openAns.add(it.id);
+        renderLbPanel(it);
+      };
+      pBtns.appendChild(ansBtn);
+    }
+
+    tools.appendChild(pBtns);
+    padBox.append(tools, canvasWrap);
+
+    if (openAns.has(it.id) && subj.id === "math" && it.expRect) {
+      const ansDrawer = document.createElement("div");
+      ansDrawer.className = "ans-drawer";
+      ansDrawer.appendChild(makeTileEl(it, false, it.expRect, it.expAtlas));
+      padBox.appendChild(ansDrawer);
+    } else if (openAns.has(it.id) && unitAnswers.length) {
+      const ansDrawer = document.createElement("div");
+      ansDrawer.className = "ans-drawer";
+      unitAnswers.forEach(ax => ansDrawer.appendChild(makeTileEl(ax, false)));
+      padBox.appendChild(ansDrawer);
+    }
+    panel.appendChild(padBox);
+  }
+
+  // 3) 메모 입력
+  const foot = document.createElement("div");
+  foot.className = "lb-panel-foot";
+  const inp = document.createElement("textarea");
+  inp.className = "note-input";
+  inp.rows = subjFlag ? 2 : 1;
+  inp.placeholder = subjFlag ? "최종 답안 · 풀이 메모 (자동 저장)" : "공식 · 오답 메모 (자동 저장)";
+  inp.value = getNote(it.id);
+  inp.oninput = () => setNote(it.id, inp.value.trim());
+  foot.appendChild(inp);
+  panel.appendChild(foot);
+}
+
+function updateLb() {
+  const it = lbList[lbIdx];
+  if (!it) return;
+  document.getElementById("lbTitle").textContent = `${it.label} · ${it.sub} (${lbIdx + 1}/${lbList.length})`;
+  const stage = document.getElementById("lbStage");
+  stage.innerHTML = "";
+  stage.appendChild(makeTileEl(it, false));
+  stage.style.width = lbScale + "%";
+  stage.style.maxWidth = lbScale === 100 ? "960px" : "none";
+  document.getElementById("lbZoomReset").textContent = lbScale + "%";
+
+  const st = getStatus(it.id);
+  document.getElementById("lbDone").style.background = st === "done" ? "var(--done)" : "rgba(255,255,255,0.1)";
+  document.getElementById("lbStar").style.background = st === "star" ? "var(--star)" : "rgba(255,255,255,0.1)";
+  renderLbPanel(it);
+}
+
+document.getElementById("lbPanelToggle").onclick = () => {
+  lbPanelOpen = !lbPanelOpen;
+  const it = lbList[lbIdx];
+  if (it) renderLbPanel(it);
+};
+document.getElementById("lbClose").onclick = () => {
+  document.getElementById("lightbox").classList.remove("open");
+  render();
+};
+document.getElementById("lbZoomIn").onclick = () => { lbScale = Math.min(275, lbScale + 35); updateLb(); };
+document.getElementById("lbZoomOut").onclick = () => { lbScale = Math.max(80, lbScale - 35); updateLb(); };
+document.getElementById("lbZoomReset").onclick = () => { lbScale = 100; updateLb(); };
+document.getElementById("lbPrev").onclick = () => { if (lbIdx > 0) { lbIdx--; lbScale = 100; if (singleMode) curIndex = lbIdx; updateLb(); } };
+document.getElementById("lbNext").onclick = () => { if (lbIdx < lbList.length - 1) { lbIdx++; lbScale = 100; if (singleMode) curIndex = lbIdx; updateLb(); } };
+document.getElementById("lbDone").onclick = () => {
+  const it = lbList[lbIdx];
+  setStatus(it.id, getStatus(it.id) === "done" ? "" : "done");
+  updateLb();
+};
+document.getElementById("lbStar").onclick = () => {
+  const it = lbList[lbIdx];
+  setStatus(it.id, getStatus(it.id) === "star" ? "" : "star");
+  updateLb();
+};
+
+render();
+</script>
+</body>
+</html>
