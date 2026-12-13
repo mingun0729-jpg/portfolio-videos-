@@ -722,6 +722,139 @@
     border-top: 1px solid rgba(255, 255, 255, 0.12);
     gap: 8px;
   }
+  .err-badge {
+    display: inline-block;
+    margin-left: 4px;
+    padding: 1px 5px;
+    border-radius: 999px;
+    font-family: "JetBrains Mono", ui-monospace, monospace;
+    font-size: 10px;
+    font-weight: 700;
+    vertical-align: middle;
+  }
+  .err-badge.ok { background: var(--done-bg); color: var(--done); }
+  .err-badge.mid { background: var(--star-bg); color: var(--star); }
+  .err-badge.high { background: var(--wrong-bg); color: var(--wrong); }
+  .pill.active .err-badge { background: rgba(255,255,255,0.22); color: #fff; }
+
+  .stats-panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 14px;
+    margin-bottom: 14px;
+    box-shadow: var(--shadow);
+  }
+  .stats-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  .stats-head h2 {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 800;
+  }
+  .stats-controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .stats-summary {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  @media (max-width: 520px) {
+    .stats-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  .stat-box {
+    background: var(--surface-2);
+    border-radius: 10px;
+    padding: 9px 10px;
+  }
+  .stat-box .lbl { font-size: 11px; color: var(--muted); }
+  .stat-box .val {
+    font-family: "JetBrains Mono", ui-monospace, monospace;
+    font-size: 16px;
+    font-weight: 800;
+    margin-top: 2px;
+  }
+  .stat-box .val.wrong { color: var(--wrong); }
+  .stat-box .val.done { color: var(--done); }
+  .stats-subj-title {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--muted);
+    margin: 12px 0 6px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .stats-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .stats-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1.3fr) auto minmax(72px, 0.9fr) auto;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 10px;
+    border-radius: 10px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    cursor: pointer;
+    text-align: left;
+    color: var(--text);
+    font: inherit;
+    width: 100%;
+  }
+  .stats-row:hover { border-color: var(--accent); }
+  .stats-row-name {
+    font-size: 13px;
+    font-weight: 600;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .stats-row-cnt {
+    font-family: "JetBrains Mono", ui-monospace, monospace;
+    font-size: 11px;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+  .stats-bar {
+    height: 7px;
+    border-radius: 999px;
+    background: var(--surface-2);
+    overflow: hidden;
+    display: flex;
+  }
+  .stats-bar-ok { background: var(--done); height: 100%; }
+  .stats-bar-wrong { background: var(--wrong); height: 100%; }
+  .stats-row-rate {
+    font-family: "JetBrains Mono", ui-monospace, monospace;
+    font-size: 12px;
+    font-weight: 800;
+    min-width: 54px;
+    text-align: right;
+    white-space: nowrap;
+  }
+  .stats-row-rate.ok { color: var(--done); }
+  .stats-row-rate.mid { color: var(--star); }
+  .stats-row-rate.high { color: var(--wrong); }
+  .stats-row-rate.none { color: var(--muted); font-weight: 500; }
+  .stats-note {
+    font-size: 11px;
+    color: var(--muted);
+    margin-bottom: 10px;
+  }
 </style>
 </head>
 <body>
@@ -744,6 +877,8 @@
     <span id="scopeNote"></span>
     <div class="mode-actions" id="modeActions"></div>
   </div>
+
+  <div id="statsPanel" class="stats-panel" style="display:none;"></div>
 
   <div class="grid" id="cardGrid"></div>
 
@@ -891,6 +1026,9 @@ let curStatus = safeGet(sessionStorage, "exam_status", "all");
 let instantGrade = safeGet(localStorage, "exam_instant_grade_v3", "1") === "1";
 let singleMode = safeGet(localStorage, "exam_single_mode", "1") === "1";
 let curIndex = 0;
+let showStats = false;
+let statsScope = "all";
+let statsSort = "unit";
 
 let lbList = [];
 let lbIdx = 0;
@@ -1046,44 +1184,170 @@ function countDone(items) {
   return { done, star, total: items.length };
 }
 
-function countQuizStats() {
-  let tried = 0, right = 0;
-  for (const [uid, keys] of Object.entries(LOGIC_KEYS)) {
-    keys.forEach((ans, i) => {
-      const p = getPick(`${uid}_${i+1}`);
+function getUnitQuizStats(subjId, unit) {
+  const seen = new Set();
+  let total = 0, tried = 0, right = 0, wrong = 0;
+  for (const it of unit.items) {
+    const qs = getQuestionsForItem(subjId, unit.id, it);
+    for (const q of qs) {
+      if (!q.ans || seen.has(q.qid)) continue;
+      seen.add(q.qid);
+      total++;
+      const p = getPick(q.qid);
       if (p) {
         tried++;
-        if (p === String(ans)) right++;
+        if (p === q.ans) right++;
+        else wrong++;
       }
+    }
+  }
+  const errRate = tried ? Math.round((wrong / tried) * 100) : null;
+  return { total, tried, right, wrong, errRate };
+}
+
+function countQuizStats() {
+  let total = 0, tried = 0, right = 0, wrong = 0;
+  for (const s of DATA) {
+    for (const u of s.units) {
+      const st = getUnitQuizStats(s.id, u);
+      total += st.total;
+      tried += st.tried;
+      right += st.right;
+      wrong += st.wrong;
+    }
+  }
+  const errRate = tried ? Math.round((wrong / tried) * 100) : null;
+  return { total, tried, right, wrong, errRate };
+}
+
+function renderStatsPanel(curSubjObj) {
+  const panel = document.getElementById("statsPanel");
+  if (!showStats) {
+    panel.style.display = "none";
+    panel.innerHTML = "";
+    return;
+  }
+  panel.style.display = "block";
+  panel.innerHTML = "";
+
+  const targets = statsScope === "cur" ? [curSubjObj] : DATA;
+  let totQ = 0, totTried = 0, totRight = 0, totWrong = 0;
+  const subjBlocks = targets.map(s => {
+    const rows = s.units.map(u => ({
+      subj: s,
+      unit: u,
+      st: getUnitQuizStats(s.id, u)
+    })).filter(r => r.st.total > 0);
+    rows.forEach(r => {
+      totQ += r.st.total;
+      totTried += r.st.tried;
+      totRight += r.st.right;
+      totWrong += r.st.wrong;
     });
+    if (statsSort === "err") {
+      rows.sort((a, b) => {
+        const ae = a.st.errRate === null ? -1 : a.st.errRate;
+        const be = b.st.errRate === null ? -1 : b.st.errRate;
+        if (be !== ae) return be - ae;
+        return b.st.wrong - a.st.wrong;
+      });
+    }
+    return { subj: s, rows };
+  }).filter(b => b.rows.length > 0);
+
+  const head = document.createElement("div");
+  head.className = "stats-head";
+  const h2 = document.createElement("h2");
+  h2.textContent = "📊 단원별 채점 · 오답률";
+  const ctrls = document.createElement("div");
+  ctrls.className = "stats-controls";
+
+  const scopeBtn = document.createElement("button");
+  scopeBtn.className = "mini-btn" + (statsScope === "all" ? " active" : "");
+  scopeBtn.textContent = statsScope === "all" ? "범위: 전체 과목" : "범위: 현재 과목";
+  scopeBtn.onclick = () => { statsScope = statsScope === "all" ? "cur" : "all"; renderStatsPanel(curSubjObj); };
+
+  const sortBtn = document.createElement("button");
+  sortBtn.className = "mini-btn" + (statsSort === "err" ? " active" : "");
+  sortBtn.textContent = statsSort === "err" ? "정렬: 오답률 높은 순" : "정렬: 단원 순";
+  sortBtn.onclick = () => { statsSort = statsSort === "unit" ? "err" : "unit"; renderStatsPanel(curSubjObj); };
+
+  const closeBtn = document.createElement("button");
+  closeBtn.className = "mini-btn";
+  closeBtn.textContent = "닫기";
+  closeBtn.onclick = () => { showStats = false; render(); };
+
+  ctrls.append(scopeBtn, sortBtn, closeBtn);
+  head.append(h2, ctrls);
+  panel.appendChild(head);
+
+  if (!instantGrade) {
+    const note = document.createElement("div");
+    note.className = "stats-note";
+    note.textContent = "‘채점: 나중에 확인’ 모드에서도 지금까지 고른 답안을 채점해 오답률을 계산했어요.";
+    panel.appendChild(note);
   }
-  for (const [uid, fk] of Object.entries(FLOYD_KEYS)) {
-    fk.self.forEach((ans, i) => {
-      const p = getPick(`${uid}_s${i+1}`);
-      if (p) { tried++; if (p === ans) right++; }
-    });
-    fk.quiz.forEach((ans, i) => {
-      const p = getPick(`${uid}_q${i+1}`);
-      if (p) { tried++; if (p === ans) right++; }
-    });
+
+  const accRate = totTried ? Math.round((totRight / totTried) * 100) : 0;
+  const errRate = totTried ? Math.round((totWrong / totTried) * 100) : 0;
+  const summary = document.createElement("div");
+  summary.className = "stats-summary";
+  summary.innerHTML = `
+    <div class="stat-box"><div class="lbl">채점한 문제</div><div class="val">${totTried} / ${totQ}</div></div>
+    <div class="stat-box"><div class="lbl">정답</div><div class="val done">${totRight}개 (${totTried ? accRate + "%" : "-"})</div></div>
+    <div class="stat-box"><div class="lbl">오답</div><div class="val wrong">${totWrong}개</div></div>
+    <div class="stat-box"><div class="lbl">전체 오답률</div><div class="val ${totWrong ? "wrong" : "done"}">${totTried ? errRate + "%" : "-"}</div></div>
+  `;
+  panel.appendChild(summary);
+
+  for (const blk of subjBlocks) {
+    const sTotTried = blk.rows.reduce((a, r) => a + r.st.tried, 0);
+    const sTotWrong = blk.rows.reduce((a, r) => a + r.st.wrong, 0);
+    const sErr = sTotTried ? Math.round((sTotWrong / sTotTried) * 100) : null;
+
+    const stTitle = document.createElement("div");
+    stTitle.className = "stats-subj-title";
+    stTitle.innerHTML = `<span>${blk.subj.name}</span><span>${sTotTried ? `오답 ${sTotWrong}/${sTotTried} (${sErr}%)` : "미응시"}</span>`;
+    panel.appendChild(stTitle);
+
+    const list = document.createElement("div");
+    list.className = "stats-list";
+    for (const r of blk.rows) {
+      const btn = document.createElement("button");
+      btn.className = "stats-row";
+      const st = r.st;
+      const rightPct = st.total ? (st.right / st.total) * 100 : 0;
+      const wrongPct = st.total ? (st.wrong / st.total) * 100 : 0;
+      let rateCls = "none", rateTxt = "미응시";
+      if (st.errRate !== null) {
+        rateCls = st.errRate === 0 ? "ok" : (st.errRate <= 30 ? "mid" : "high");
+        rateTxt = `오답 ${st.errRate}%`;
+      }
+      btn.innerHTML = `
+        <span class="stats-row-name">${r.unit.name}</span>
+        <span class="stats-row-cnt">${st.tried}/${st.total} · ✕${st.wrong}</span>
+        <span class="stats-bar">
+          <span class="stats-bar-ok" style="width:${rightPct.toFixed(1)}%"></span>
+          <span class="stats-bar-wrong" style="width:${wrongPct.toFixed(1)}%"></span>
+        </span>
+        <span class="stats-row-rate ${rateCls}">${rateTxt}</span>
+      `;
+      btn.onclick = () => {
+        curSubj = r.subj.id;
+        curUnit = r.unit.id;
+        curKind = "all";
+        curStatus = st.wrong > 0 ? "wrong" : "all";
+        curIndex = 0;
+        safeSet(sessionStorage, "exam_subj", curSubj);
+        safeSet(sessionStorage, "exam_unit", curUnit);
+        safeSet(sessionStorage, "exam_kind", curKind);
+        safeSet(sessionStorage, "exam_status", curStatus);
+        render();
+      };
+      list.appendChild(btn);
+    }
+    panel.appendChild(list);
   }
-  const mathSubj = DATA.find(s => s.id === "math");
-  if (mathSubj) {
-    mathSubj.units.forEach(u => u.items.forEach(it => {
-      if (it.kind !== "quiz" || !it.ans) return;
-      const p = getPick(it.id);
-      if (p) { tried++; if (p === String(it.ans)) right++; }
-    }));
-  }
-  const emSubj = DATA.find(s => s.id === "em");
-  if (emSubj) {
-    emSubj.units.forEach(u => u.items.forEach(it => {
-      if (!it.ans) return;
-      const p = getPick(it.id);
-      if (p) { tried++; if (p === String(it.ans)) right++; }
-    }));
-  }
-  return { tried, right };
 }
 
 function initScratchCanvas(canvas, itemId) {
@@ -1166,7 +1430,7 @@ function render() {
   const ov = countDone(allItems);
   const qs = countQuizStats();
   document.getElementById("overallStat").textContent =
-    `${ov.done}/${ov.total} 완료 · 객관식 ${qs.right}/${qs.tried}`;
+    `${ov.done}/${ov.total} 완료 · 객관식 ${qs.right}/${qs.tried}` + (qs.tried ? ` (오답 ${qs.errRate}%)` : "");
   document.getElementById("progressFill").style.width = ov.total ? `${(ov.done / ov.total * 100).toFixed(1)}%` : "0%";
 
   let subj = DATA.find(s => s.id === curSubj) || DATA[0];
@@ -1200,9 +1464,15 @@ function render() {
   uStrip.innerHTML = "";
   for (const u of subj.units) {
     const c = countDone(u.items);
+    const ust = getUnitQuizStats(subj.id, u);
     const btn = document.createElement("button");
     btn.className = "pill sub" + (u.id === curUnit ? " active" : "");
-    btn.innerHTML = `${u.name} <span class="cnt">${c.done}/${c.total}</span>`;
+    let errHtml = "";
+    if (ust.tried > 0) {
+      const cls = ust.errRate === 0 ? "ok" : (ust.errRate <= 30 ? "mid" : "high");
+      errHtml = `<span class="err-badge ${cls}">오답 ${ust.errRate}%</span>`;
+    }
+    btn.innerHTML = `${u.name} <span class="cnt">${c.done}/${c.total}</span>${errHtml}`;
     btn.onclick = () => {
       curUnit = u.id;
       safeSet(sessionStorage, "exam_unit", curUnit);
@@ -1249,6 +1519,16 @@ function render() {
   document.getElementById("scopeNote").textContent = subj.note;
   const modeActions = document.getElementById("modeActions");
   modeActions.innerHTML = "";
+  const sBtn = document.createElement("button");
+  sBtn.className = "mini-btn" + (showStats ? " active" : "");
+  sBtn.textContent = "📊 단원별 오답률";
+  sBtn.onclick = () => {
+    showStats = !showStats;
+    renderStatsPanel(subj);
+    sBtn.className = "mini-btn" + (showStats ? " active" : "");
+  };
+  modeActions.appendChild(sBtn);
+
   const vBtn = document.createElement("button");
   vBtn.className = "mini-btn" + (singleMode ? " active" : "");
   vBtn.textContent = singleMode ? "보기: 1개씩 크게" : "보기: 전체 목록";
@@ -1269,6 +1549,8 @@ function render() {
     };
     modeActions.appendChild(gBtn);
   }
+
+  renderStatsPanel(subj);
 
   const filtered = unit.items.filter(it => {
     if (subj.hasKinds && curKind !== "all" && it.kind !== curKind) return false;
