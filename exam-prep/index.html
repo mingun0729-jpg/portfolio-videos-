@@ -307,7 +307,7 @@
     .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .grid.single-mode .card.has-side {
       display: grid;
-      grid-template-columns: minmax(0, 1fr) 220px;
+      grid-template-columns: minmax(0, 1fr) 248px;
       align-items: start;
     }
     .grid.single-mode .card.has-side .card-head {
@@ -456,19 +456,19 @@
     font-family: "JetBrains Mono", ui-monospace, monospace;
     font-size: 12px;
     font-weight: 700;
-    min-width: 36px;
+    min-width: 32px;
     color: var(--text);
   }
   .omr-btns {
     display: flex;
-    gap: 5px;
-    flex-wrap: wrap;
+    gap: 3px;
+    flex-wrap: nowrap;
     flex: 1;
     justify-content: flex-end;
   }
   .omr-btn {
-    min-width: 30px;
-    height: 29px;
+    min-width: 26px;
+    height: 28px;
     border: 1px solid var(--border);
     background: var(--surface);
     color: var(--text);
@@ -477,7 +477,7 @@
     font-weight: 700;
     cursor: pointer;
     font-family: "JetBrains Mono", ui-monospace, monospace;
-    padding: 0 5px;
+    padding: 0 4px;
   }
   .omr-btn.picked {
     background: var(--accent);
@@ -707,7 +707,7 @@
   @media (min-width: 760px) {
     .lb-body { flex-direction: row; }
     .lb-panel {
-      width: 235px;
+      width: 255px;
       max-height: none;
       height: 100%;
       border-top: none;
