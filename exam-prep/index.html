@@ -3335,9 +3335,9 @@ BCD C0 K2Y20    ← 센 횟수를 FND로</div>
             t: "비교 접점 — 값의 구간으로 출력",
             html: `<ul>
 <li><code>LD= C0 K3</code>, <code>LD&gt; T0 K10</code>, <code>LD&lt;= D0 K5</code>: 조건이 맞으면 <b>접점처럼 통전</b>. 뒤에 출력 코일.</li>
-<li>구간은 <b>두 접점을 AND</b>로: <code>AND&lt;= K20 T0</code> + <code>AND&gt; K40 T0</code> → 20~40 사이에서만 ON.</li>
+<li>구간은 <b>두 접점을 AND</b>로: <code>AND&lt;= K20 T0</code>(20 ≤ T0) + <code>AND&gt; K40 T0</code>(40 &gt; T0) → <b>20 ≤ T0 &lt; 40</b> 구간에서만 ON.</li>
 <li>AND/OR 형태도 있다: <code>AND=</code>, <code>OR=</code>, <code>AND&lt;&gt;</code>(같지 않으면).</li>
-<li>K와 디바이스 순서는 바뀌어도 된다: <code>AND&lt;= K30 T0</code> = <code>AND&lt;= T0 K30</code>.</li>
+<li><b>순서가 뜻을 바꾼다</b>: <code>AND&lt;= K30 T0</code> = 30 ≤ T0 / <code>AND&lt;= T0 K30</code> = T0 ≤ 30. 문제에 적힌 순서 그대로 읽어라.</li>
 </ul>
 <div class="sum-code">LD= C0 K3
 OUT Y20         ← 3번째에만
