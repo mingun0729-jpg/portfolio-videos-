@@ -579,6 +579,9 @@
   }
   .plc-ans { margin-top: 10px; }
   .plc-code {
+    display: block;
+    width: fit-content;
+    max-width: 100%;
     margin: 0;
     padding: 10px 1px 10px 12px;
     background: #101828;
@@ -724,6 +727,7 @@
     gap: 4px;
     align-items: center;
   }
+  .pad-btns .mini-btn { white-space: nowrap; }
   .color-dot {
     width: 22px;
     height: 22px;
@@ -1211,8 +1215,8 @@ const EM_PAGES = {
 function safeGet(store, k, fb) { try { return store.getItem(k) || fb; } catch (e) { return fb; } }
 function safeSet(store, k, v) { try { if (!v) store.removeItem(k); else store.setItem(k, v); } catch (e) {} }
 
-let curSubj = safeGet(sessionStorage, "exam_subj", "floyd");
-let curUnit = safeGet(sessionStorage, "exam_unit", "f14");
+let curSubj = safeGet(sessionStorage, "exam_subj", "plc");
+let curUnit = safeGet(sessionStorage, "exam_unit", "p8");
 let curKind = safeGet(sessionStorage, "exam_kind", "all");
 let curStatus = safeGet(sessionStorage, "exam_status", "all");
 let instantGrade = safeGet(localStorage, "exam_instant_grade_v3", "1") === "1";
